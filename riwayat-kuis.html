@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#313083">
+  <title>Riwayat Kuis — Portal Orang Tua</title>
+  <link rel="icon" type="image/png" href="assets/favicon-32.png">
+  <link rel="stylesheet" href="assets/style.css?v=20261129a">
+  <style>
+    .rk-page { display: flex; flex-direction: column; gap: 22px; }
+    .rk-intro {
+      font-size: 13.5px; color: var(--muted); margin: 0; line-height: 1.55; max-width: 52rem;
+    }
+    .rk-toolbar {
+      display: flex; flex-wrap: wrap; align-items: stretch; gap: 16px 20px;
+    }
+    .rk-toolbar .stat-strip {
+      margin: 0; flex: 1 1 280px;
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px;
+    }
+    .rk-toolbar .stat-strip .stat {
+      padding: 16px 18px; min-width: 0; border-radius: 12px;
+      background: var(--surface); border: 1px solid var(--border);
+    }
+    .rk-toolbar .stat-strip .label {
+      font-size: 11.5px; font-weight: 650; letter-spacing: 0.02em;
+      text-transform: uppercase; color: var(--muted); margin-bottom: 6px;
+    }
+    .rk-toolbar .stat-strip .value {
+      font-size: 22px; font-weight: 800; line-height: 1.15;
+      font-variant-numeric: tabular-nums; color: var(--ink);
+    }
+    .rk-tabs {
+      display: flex; flex-wrap: wrap; gap: 8px;
+    }
+    .rk-tab {
+      border: 1px solid var(--border); background: var(--surface); color: var(--ink);
+      border-radius: 999px; padding: 8px 14px; font-size: 13px; font-weight: 650;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .rk-tab[aria-selected="true"] {
+      background: var(--muh-700, #313083); color: #fff; border-color: transparent;
+    }
+    .rk-tab .n {
+      font-size: 11px; font-weight: 800; opacity: 0.85;
+      background: rgba(0,0,0,0.08); border-radius: 999px; padding: 1px 7px;
+    }
+    .rk-tab[aria-selected="true"] .n { background: rgba(255,255,255,0.2); }
+    .rk-list { display: flex; flex-direction: column; gap: 12px; }
+    .rk-card {
+      border: 1px solid var(--border); border-radius: 14px; background: var(--surface);
+      padding: 14px 16px; display: grid; gap: 8px;
+    }
+    .rk-card-top {
+      display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 8px 12px;
+    }
+    .rk-card-title { font-size: 15px; font-weight: 750; color: var(--ink); margin: 0; }
+    .rk-card-meta { font-size: 12.5px; color: var(--muted); margin: 0; }
+    .rk-score {
+      font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums;
+      color: var(--muh-700, #313083); line-height: 1;
+    }
+    .rk-score-sub { font-size: 11.5px; color: var(--muted); text-align: right; }
+    .rk-badges { display: flex; flex-wrap: wrap; gap: 6px; }
+    .rk-back {
+      display: inline-block; margin-top: 4px; font-size: 13px; font-weight: 650;
+      color: var(--muh-700, #313083); text-decoration: none;
+    }
+    .rk-back:hover { text-decoration: underline; }
+    .rk-subnav {
+      display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 4px;
+    }
+    .rk-subnav a {
+      font-size: 13px; font-weight: 650; text-decoration: none;
+      color: var(--muted); padding: 6px 12px; border-radius: 999px;
+      border: 1px solid var(--border); background: var(--surface);
+    }
+    .rk-subnav a.is-on {
+      color: #fff; background: var(--muh-700, #313083); border-color: transparent;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-frame">
+    <div class="app-shell">
+      <aside class="sidebar">
+        <a class="sidebar-brand" href="beranda.html">
+          <img src="assets/logo.png" alt="Logo SDM 01 Kukusan" width="40" height="40">
+          <div>
+            <div class="sidebar-brand-title">SDM 01 Kukusan</div>
+            <div class="sidebar-brand-sub">Portal Orang Tua</div>
+          </div>
+        </a>
+        <p class="sidebar-section">Menu</p>
+        <nav class="sidebar-nav" style="flex:1">
+          <a class="side-link" href="beranda.html">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z"/></svg>
+            Beranda
+          </a>
+          <a class="side-link" href="rapor-sts.html">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+            STS
+          </a>
+          <a class="side-link side-link-disabled" href="#" aria-disabled="true" title="Segera hadir">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18"/></svg>
+            SAS
+          </a>
+          <a class="side-link" href="riwayat-tugas.html" id="navRiwayatBelajar">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 8v4l3 3"/><circle cx="12" cy="12" r="9"/></svg>
+            Riwayat Tugas
+          </a>
+          <a class="side-link active" href="riwayat-kuis.html" id="navRiwayatKuis">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M9 12l2 2 4-4"/></svg>
+            Riwayat Kuis
+          </a>
+          <a class="side-link hidden" href="tryout-tka.html" id="navTryOutTka">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19V5M4 19h16M8 17V9M12 17v-5M16 17V7" stroke-linecap="round"/></svg>
+            Try Out TKA
+          </a>
+        </nav>
+        <div class="sidebar-footer">
+          <div class="hero-banner">
+            <div class="hb-label">Masuk sebagai</div>
+            <div class="hb-name" id="sideNama">—</div>
+            <div class="hb-role">Orang tua</div>
+          </div>
+          <button type="button" class="side-logout" id="btnLogoutSide">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>
+            Keluar
+          </button>
+        </div>
+      </aside>
+
+      <div class="main-col">
+        <header class="topbar">
+          <div class="top-left">
+            <div class="top-child">
+              <span class="top-avatar" id="topAvatar">?</span>
+              <div>
+                <div class="top-title">Riwayat Kuis</div>
+                <div class="top-sub" id="topSub">—</div>
+              </div>
+            </div>
+          </div>
+          <div class="top-right">
+            <span class="top-date" id="tanggalHari"></span>
+            <button type="button" class="top-logout" id="btnLogoutTop">Keluar</button>
+          </div>
+        </header>
+
+        <main class="page-pad">
+          <div class="rk-page">
+            <p class="rk-intro">
+              Pantau kuis yang dikerjakan ananda: dari guru (latihan &amp; penilaian) dan latihan mandiri
+              yang disusun sendiri dari bank soal. Skor tercatat otomatis setelah ananda mengirim jawaban.
+            </p>
+
+            <div class="rk-subnav" aria-label="Jenis riwayat belajar">
+              <a href="riwayat-tugas.html">Tugas</a>
+              <a class="is-on" href="riwayat-kuis.html">Kuis</a>
+            </div>
+
+            <div class="rk-toolbar">
+              <div class="stat-strip" aria-label="Ringkasan">
+                <div class="stat">
+                  <div class="label">Dari guru</div>
+                  <div class="value" id="stGuru">—</div>
+                </div>
+                <div class="stat">
+                  <div class="label">Mandiri</div>
+                  <div class="value" id="stMandiri">—</div>
+                </div>
+                <div class="stat">
+                  <div class="label">Rata-rata skor</div>
+                  <div class="value" id="stRata">—</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="rk-tabs" role="tablist" aria-label="Sumber kuis">
+              <button type="button" class="rk-tab" data-tab="guru" aria-selected="true">
+                Dari guru<span class="n" id="tabNGuru"></span>
+              </button>
+              <button type="button" class="rk-tab" data-tab="mandiri" aria-selected="false">
+                Latihan mandiri<span class="n" id="tabNMandiri"></span>
+              </button>
+            </div>
+
+            <section class="card-soft hub-panel">
+              <h3 class="hub-panel-title" id="listTitle">Kuis dari guru</h3>
+              <div id="rkList" class="rk-list">
+                <div class="empty-state"><p class="empty-desc">Memuat riwayat kuis…</p></div>
+              </div>
+            </section>
+
+            <a class="rk-back" href="beranda.html">← Kembali ke Beranda</a>
+          </div>
+        </main>
+      </div>
+    </div>
+  </div>
+
+  <nav class="bottom-nav">
+    <a href="beranda.html">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z"/></svg>
+      Beranda
+    </a>
+    <a href="rapor-sts.html">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+      STS
+    </a>
+    <a class="active" href="riwayat-kuis.html" id="navRiwayatBelajarBottom">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 8v4l3 3"/><circle cx="12" cy="12" r="9"/></svg>
+      Riwayat
+    </a>
+    <a class="hidden" href="tryout-tka.html" id="navTryOutTkaBottom">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19V5M4 19h16M8 17V9M12 17v-5M16 17V7" stroke-linecap="round"/></svg>
+      TKA
+    </a>
+    <button type="button" id="btnLogoutNav">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>
+      Keluar
+    </button>
+  </nav>
+
+  <script type="module">
+    import {
+      loadSiswaByIds,
+      loadRiwayatKuisGuruAnak,
+      loadRiwayatKuisMandiriAnak,
+    } from './assets/firebase.js?v=20261129a';
+    import { initShell, applyTkaVisibility, inisial, $ } from './assets/shell-nav.js?v=20261127d';
+
+    const JENIS_LABEL = {
+      latihan: 'Latihan',
+      slm: 'SLM',
+      sts: 'STS',
+      sas: 'SAS',
+    };
+
+    let listGuru = [];
+    let listMandiri = [];
+    let tabAktif = 'guru';
+
+    function escapeHtml(s) {
+      return String(s ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    const fmtPersen = (n) => {
+      if (n == null || !Number.isFinite(Number(n))) return '—';
+      const x = Number(n);
+      return Number.isInteger(x) ? String(x) : x.toLocaleString('id-ID', { maximumFractionDigits: 1 });
+    };
+
+    const fmtTanggal = (ms) =>
+      ms
+        ? new Intl.DateTimeFormat('id-ID', {
+            day: 'numeric',
+            month: 'short',
+            year: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit',
+          }).format(new Date(ms))
+        : '';
+
+    function renderStats() {
+      $('stGuru').textContent = String(listGuru.length);
+      $('stMandiri').textContent = String(listMandiri.length);
+      $('tabNGuru').textContent = listGuru.length ? String(listGuru.length) : '';
+      $('tabNMandiri').textContent = listMandiri.length ? String(listMandiri.length) : '';
+
+      const all = [...listGuru, ...listMandiri].filter((x) => x.totalPoin > 0);
+      if (!all.length) {
+        $('stRata').textContent = '—';
+        return;
+      }
+      const avg = all.reduce((a, x) => a + Number(x.persen || 0), 0) / all.length;
+      $('stRata').textContent = fmtPersen(Math.round(avg * 10) / 10);
+    }
+
+    function kartuGuru(x) {
+      const jenis = JENIS_LABEL[x.jenisPenilaian] || x.jenisPenilaian || 'Kuis';
+      return `
+        <article class="rk-card">
+          <div class="rk-card-top">
+            <div class="min-w-0">
+              <h4 class="rk-card-title">${escapeHtml(x.judul)}</h4>
+              <p class="rk-card-meta">${escapeHtml(x.mapel || '—')}${x.kelas ? ' · ' + escapeHtml(x.kelas) : ''}</p>
+            </div>
+            <div>
+              <div class="rk-score">${fmtPersen(x.persen)}</div>
+              <div class="rk-score-sub">dari 100</div>
+            </div>
+          </div>
+          <div class="rk-badges">
+            <span class="badge badge-brand">${escapeHtml(jenis)}</span>
+            ${x.percobaan > 1 ? `<span class="badge badge-neutral">Percobaan ${x.percobaan}</span>` : ''}
+            ${x.createdAtMs ? `<span class="badge badge-neutral">${escapeHtml(fmtTanggal(x.createdAtMs))}</span>` : ''}
+          </div>
+          <p class="rk-card-meta">Skor ${fmtPersen(x.skorOtomatis)} / ${x.totalPoin} poin</p>
+        </article>`;
+    }
+
+    function kartuMandiri(x) {
+      return `
+        <article class="rk-card">
+          <div class="rk-card-top">
+            <div class="min-w-0">
+              <h4 class="rk-card-title">${escapeHtml(x.judul || x.paketJudul || 'Latihan mandiri')}</h4>
+              <p class="rk-card-meta">${escapeHtml(x.mapel || '—')}${x.kelas ? ' · ' + escapeHtml(x.kelas) : ''}</p>
+            </div>
+            <div>
+              <div class="rk-score">${fmtPersen(x.persen)}</div>
+              <div class="rk-score-sub">dari 100</div>
+            </div>
+          </div>
+          <div class="rk-badges">
+            <span class="badge badge-brand">Mandiri</span>
+            ${x.jumlahSoal ? `<span class="badge badge-neutral">${x.jumlahSoal} soal</span>` : ''}
+            ${x.createdAtMs ? `<span class="badge badge-neutral">${escapeHtml(fmtTanggal(x.createdAtMs))}</span>` : ''}
+          </div>
+          <p class="rk-card-meta">
+            Skor ${fmtPersen(x.skorOtomatis)} / ${x.totalPoin} poin
+            ${x.benar != null ? ` · ${x.benar} benar · ${x.salah} belum tepat` : ''}
+          </p>
+        </article>`;
+    }
+
+    function renderList() {
+      const list = tabAktif === 'mandiri' ? listMandiri : listGuru;
+      $('listTitle').textContent = tabAktif === 'mandiri' ? 'Latihan mandiri' : 'Kuis dari guru';
+      if (!list.length) {
+        $('rkList').innerHTML = `
+          <div class="empty-state">
+            <p class="empty-desc">${
+              tabAktif === 'mandiri'
+                ? 'Belum ada latihan mandiri. Ananda dapat membuatnya di menu Kuis → Latihan mandiri di LMS.'
+                : 'Belum ada kuis dari guru yang tercatat untuk ananda.'
+            }</p>
+          </div>`;
+        return;
+      }
+      $('rkList').innerHTML =
+        tabAktif === 'mandiri' ? list.map(kartuMandiri).join('') : list.map(kartuGuru).join('');
+    }
+
+    document.querySelectorAll('.rk-tab').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        tabAktif = btn.getAttribute('data-tab') || 'guru';
+        document.querySelectorAll('.rk-tab').forEach((b) => {
+          b.setAttribute('aria-selected', b === btn ? 'true' : 'false');
+        });
+        renderList();
+      });
+    });
+
+    async function main() {
+      const s = initShell();
+      if (!s) return;
+
+      const aktifId = s.siswaAktifId || (Array.isArray(s.anakIds) && s.anakIds[0]) || null;
+      if (!aktifId) {
+        $('rkList').innerHTML =
+          '<div class="empty-state"><p class="empty-desc">Anak belum terpilih di sesi.</p></div>';
+        return;
+      }
+
+      try {
+        const siswaMap = await loadSiswaByIds([aktifId]);
+        const siswa = siswaMap[aktifId];
+        if (siswa) {
+          applyTkaVisibility(siswa.kelas);
+          $('topSub').textContent = `${siswa.nama || ''} · ${siswa.kelas || ''}`.trim();
+          $('topAvatar').textContent = inisial(siswa.nama || s.nama);
+        } else {
+          $('topSub').textContent = s.nama || 'Orang tua';
+          $('topAvatar').textContent = inisial(s.nama);
+        }
+      } catch (_) {
+        $('topSub').textContent = s.nama || 'Orang tua';
+      }
+
+      try {
+        const [g, m] = await Promise.all([
+          loadRiwayatKuisGuruAnak(aktifId),
+          loadRiwayatKuisMandiriAnak(aktifId),
+        ]);
+        listGuru = g.items || [];
+        listMandiri = m.items || [];
+        renderStats();
+        renderList();
+      } catch (err) {
+        console.error(err);
+        $('rkList').innerHTML =
+          '<div class="empty-state"><p class="empty-desc">Riwayat kuis belum dapat dimuat. Coba lagi beberapa saat.</p></div>';
+      }
+    }
+
+    main();
+  </script>
+</body>
+</html>

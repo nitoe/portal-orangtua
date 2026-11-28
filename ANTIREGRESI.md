@@ -1,3 +1,13 @@
+## §34 Riwayat Kuis portal (2026-11-29)
+
+1. **Sesi ortu = NISN / localStorage**, bukan Firebase Auth. Jangan mengandalkan `anakSaya` / `isApprovedParent` untuk baca data kuis di portal. Pola yang dipakai: **baca terbuka** pada koleksi ringkas hasil (`lms_latihan_mandiri`, dan untuk skor kuis guru: `lms_jawaban`) seperti `lms_tugas_hasil_ortu`.
+2. **Loader** hanya di `assets/firebase.js`: `loadRiwayatKuisGuruAnak`, `loadRiwayatKuisMandiriAnak`. Query `where('siswaId','==', anak)`. Filter mapel/jenis di klien bila perlu.
+3. **Cache modul:** setelah ubah `firebase.js`, naikkan `?v=` di **semua** import halaman yang memakainya (minimal `riwayat-kuis`, `beranda`, `riwayat-tugas`) **dan** tetap selaras dengan `shell-nav.js` import firebase (hindari double `initializeApp` — §32).
+4. **UI:** tab di `riwayat-kuis.html` saja (Dari guru | Latihan mandiri). Sidebar punya tautan terpisah Tugas + Kuis. Jangan menggabungkan daftar tugas dan kuis dalam satu list tanpa tab.
+5. **Privasi:** dokumen `lms_latihan_mandiri` hanya skor (tanpa jawaban/kunci). `lms_jawaban` memuat jawaban siswa — baca terbuka disengaja agar portal NISN berfungsi; jangan menampilkan isi jawaban di UI portal (hanya skor/meta).
+6. **Deploy:** rules dulu → hosting portal. LMS Tahap 1 (CF + UI siswa) harus sudah jalan agar tab mandiri terisi.
+7. Uji: (a) demo mode menampilkan kartu contoh kedua tab; (b) produksi: anak dengan `lms_latihan_mandiri` muncul di tab Mandiri; (c) `lms_jawaban` anak muncul di tab Dari guru tanpa error permission; (d) beranda kartu Kuis mengarah ke `riwayat-kuis.html`.
+
 # Antiregresi — Portal Orang Tua
 
 Aturan agar perbaikan tidak rusak lagi. Append-only.

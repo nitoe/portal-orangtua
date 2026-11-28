@@ -1,3 +1,13 @@
+## 2026-11-29 — Riwayat Kuis (dari guru + latihan mandiri)
+
+- **Halaman baru** `riwayat-kuis.html`: tab **Dari guru** (`lms_jawaban`) dan **Latihan mandiri** (`lms_latihan_mandiri`).
+- Ringkasan: jumlah dari guru, mandiri, rata-rata skor (%). Kartu menampilkan mapel, judul, skor skala 100, jenis penilaian / jumlah soal, waktu.
+- **Beranda:** kartu «Riwayat Kuis» aktif; sidebar label «Riwayat Tugas» + «Riwayat Kuis».
+- **Data:** `assets/firebase.js` — `loadRiwayatKuisGuruAnak`, `loadRiwayatKuisMandiriAnak` (+ demo). Cache modul `?v=20261129a`.
+- **Rules (deploy dulu):** `lms_latihan_mandiri` dan cabang portal pada `lms_jawaban` baca terbuka (sesi ortu NISN tanpa Firebase Auth, pola `lms_tugas_hasil_ortu`). File rules lengkap di paket LMS/SDM01Penilaian.
+- File: `riwayat-kuis.html`, `beranda.html`, `riwayat-tugas.html` (nav), `assets/firebase.js`.
+- Antiregresi: §34.
+
 # Changelog — Portal Orang Tua
 
 

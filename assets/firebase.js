@@ -1601,3 +1601,150 @@ export async function loadRiwayatTugasAnak(siswaId) {
   });
   return { items };
 }
+
+
+/**
+ * Riwayat kuis dari guru (lms_jawaban) untuk anak di portal ortu.
+ * Portal memakai sesi NISN (tanpa Auth) → rules baca terbuka (ANTIREGRESI §Latihan.Mandiri.Portal).
+ * @returns {Promise<{items: Array}>}
+ */
+export async function loadRiwayatKuisGuruAnak(siswaId) {
+  if (!siswaId) return { items: [] };
+
+  if (DEMO_MODE) {
+    const now = Date.now();
+    const day = 86400000;
+    return {
+      items: [
+        {
+          id: 'kg1', sumber: 'guru', judul: 'Latihan Pecahan Biasa', mapel: 'Matematika',
+          jenisPenilaian: 'latihan', skorOtomatis: 18, totalPoin: 20, persen: 90,
+          percobaan: 1, createdAtMs: now - day,
+        },
+        {
+          id: 'kg2', sumber: 'guru', judul: 'Kuis IPAS Organ Gerak', mapel: 'IPAS',
+          jenisPenilaian: 'slm', skorOtomatis: 14, totalPoin: 20, persen: 70,
+          percobaan: 1, createdAtMs: now - 3 * day,
+        },
+        {
+          id: 'kg3', sumber: 'guru', judul: 'Ulangan Singkat Kosakata', mapel: 'Bahasa Indonesia',
+          jenisPenilaian: 'sts', skorOtomatis: 16, totalPoin: 20, persen: 80,
+          percobaan: 2, createdAtMs: now - 5 * day,
+        },
+      ],
+    };
+  }
+
+  const { db, fsMod } = window.__fb;
+  const q = fsMod.query(
+    fsMod.collection(db, 'lms_jawaban'),
+    fsMod.where('siswaId', '==', siswaId),
+  );
+  const snap = await fsMod.getDocs(q);
+
+  function tsMs(v) {
+    if (!v) return 0;
+    if (typeof v.toMillis === 'function') return v.toMillis();
+    if (typeof v.seconds === 'number') return v.seconds * 1000;
+    const n = Number(new Date(v));
+    return Number.isFinite(n) ? n : 0;
+  }
+
+  const items = snap.docs.map((d) => {
+    const x = d.data();
+    const skor = Number(x.skorOtomatis) || 0;
+    const total = Number(x.totalPoin) || 0;
+    const persen = total > 0 ? Math.round((skor / total) * 1000) / 10 : 0;
+    return {
+      id: d.id,
+      sumber: 'guru',
+      kuisId: String(x.kuisId || ''),
+      judul: String(x.judulKuis || 'Kuis'),
+      mapel: String(x.mapel || ''),
+      kelas: String(x.kelas || ''),
+      jenisPenilaian: String(x.jenisPenilaian || 'latihan'),
+      skorOtomatis: skor,
+      totalPoin: total,
+      persen,
+      percobaan: Number(x.percobaan) || 1,
+      status: String(x.status || 'selesai'),
+      createdAtMs: tsMs(x.createdAt),
+    };
+  });
+
+  items.sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
+  return { items };
+}
+
+/**
+ * Riwayat latihan mandiri siswa (lms_latihan_mandiri).
+ * @returns {Promise<{items: Array}>}
+ */
+export async function loadRiwayatKuisMandiriAnak(siswaId) {
+  if (!siswaId) return { items: [] };
+
+  if (DEMO_MODE) {
+    const now = Date.now();
+    const day = 86400000;
+    return {
+      items: [
+        {
+          id: 'km1', sumber: 'mandiri', judul: 'Bank Bilangan L1', mapel: 'Matematika',
+          paketJudul: 'Bank Bilangan L1', skorOtomatis: 22, totalPoin: 25, persen: 88,
+          jumlahSoal: 25, benar: 22, salah: 3, createdAtMs: now - 0.5 * day,
+        },
+        {
+          id: 'km2', sumber: 'mandiri', judul: 'Teks Deskripsi', mapel: 'Bahasa Indonesia',
+          paketJudul: 'Teks Deskripsi', skorOtomatis: 12, totalPoin: 15, persen: 80,
+          jumlahSoal: 15, benar: 12, salah: 3, createdAtMs: now - 2 * day,
+        },
+      ],
+    };
+  }
+
+  const { db, fsMod } = window.__fb;
+  const q = fsMod.query(
+    fsMod.collection(db, 'lms_latihan_mandiri'),
+    fsMod.where('siswaId', '==', siswaId),
+  );
+  const snap = await fsMod.getDocs(q);
+
+  function tsMs(v) {
+    if (!v) return 0;
+    if (typeof v.toMillis === 'function') return v.toMillis();
+    if (typeof v.seconds === 'number') return v.seconds * 1000;
+    const n = Number(new Date(v));
+    return Number.isFinite(n) ? n : 0;
+  }
+
+  const items = snap.docs.map((d) => {
+    const x = d.data();
+    const skor = Number(x.skorOtomatis) || 0;
+    const total = Number(x.totalPoin) || 0;
+    const persen =
+      typeof x.persen === 'number'
+        ? x.persen
+        : total > 0
+          ? Math.round((skor / total) * 1000) / 10
+          : 0;
+    return {
+      id: d.id,
+      sumber: 'mandiri',
+      judul: String(x.paketJudul || 'Latihan mandiri'),
+      paketJudul: String(x.paketJudul || ''),
+      mapel: String(x.mapel || ''),
+      kelas: String(x.kelas || ''),
+      skorOtomatis: skor,
+      totalPoin: total,
+      persen,
+      jumlahSoal: Number(x.jumlahSoal) || 0,
+      benar: Number(x.benar) || 0,
+      salah: Number(x.salah) || 0,
+      tipeDiminta: Array.isArray(x.tipeDiminta) ? x.tipeDiminta : [],
+      createdAtMs: tsMs(x.createdAt),
+    };
+  });
+
+  items.sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
+  return { items };
+}
