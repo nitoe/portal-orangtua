@@ -133,23 +133,27 @@
       </aside>
 
       <div class="main-col">
-        <header class="topbar">
-          <div class="top-left">
+        <header class="top-header">
+          <div>
+            <div class="top-title">Riwayat Kuis</div>
+            <div class="top-sub" id="tanggalHari">—</div>
+          </div>
+          <div class="top-actions">
             <div class="top-child">
-              <span class="top-avatar" id="topAvatar">?</span>
-              <div>
-                <div class="top-title">Riwayat Kuis</div>
-                <div class="top-sub" id="topSub">—</div>
+              <div class="avatar-btn" id="childAv" title="Ananda" aria-hidden="true">—</div>
+              <div class="top-child-text">
+                <div class="top-child-name" id="profilNama">—</div>
+                <div class="top-child-meta" id="profilMeta">—</div>
               </div>
             </div>
-          </div>
-          <div class="top-right">
-            <span class="top-date" id="tanggalHari"></span>
-            <button type="button" class="top-logout" id="btnLogoutTop">Keluar</button>
+            <button type="button" class="icon-btn" id="btnLogoutTop" title="Keluar" aria-label="Keluar">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>
+            </button>
           </div>
         </header>
 
-        <main class="page-pad">
+        <main class="main-inner">
+          <div class="page-pad">
           <div class="rk-page">
             <p class="rk-intro">
               Pantau kuis yang dikerjakan ananda: dari guru (latihan &amp; penilaian) dan latihan mandiri
@@ -195,6 +199,7 @@
             </section>
 
             <a class="rk-back" href="beranda.html">← Kembali ke Beranda</a>
+          </div>
           </div>
         </main>
       </div>
@@ -363,6 +368,14 @@
       const s = initShell();
       if (!s) return;
 
+      // Tanggal di bawah judul (pola top-header portal)
+      const elTgl = $('tanggalHari');
+      if (elTgl) {
+        elTgl.textContent = new Intl.DateTimeFormat('id-ID', {
+          weekday: 'long', day: 'numeric', month: 'long', year: 'numeric',
+        }).format(new Date());
+      }
+
       const aktifId = s.siswaAktifId || (Array.isArray(s.anakIds) && s.anakIds[0]) || null;
       if (!aktifId) {
         $('rkList').innerHTML =
@@ -375,14 +388,20 @@
         const siswa = siswaMap[aktifId];
         if (siswa) {
           applyTkaVisibility(siswa.kelas);
-          $('topSub').textContent = `${siswa.nama || ''} · ${siswa.kelas || ''}`.trim();
-          $('topAvatar').textContent = inisial(siswa.nama || s.nama);
+          const namaAnak = siswa.nama || '—';
+          if ($('childAv')) $('childAv').textContent = inisial(namaAnak);
+          if ($('profilNama')) $('profilNama').textContent = namaAnak;
+          if ($('profilMeta')) {
+            $('profilMeta').textContent = [siswa.kelas, siswa.nis || siswa.nisn]
+              .filter(Boolean)
+              .join(' · ') || '—';
+          }
         } else {
-          $('topSub').textContent = s.nama || 'Orang tua';
-          $('topAvatar').textContent = inisial(s.nama);
+          if ($('profilNama')) $('profilNama').textContent = s.nama || 'Orang tua';
+          if ($('childAv')) $('childAv').textContent = inisial(s.nama || 'O');
         }
       } catch (_) {
-        $('topSub').textContent = s.nama || 'Orang tua';
+        if ($('profilNama')) $('profilNama').textContent = s.nama || 'Orang tua';
       }
 
       try {

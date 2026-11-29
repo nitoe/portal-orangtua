@@ -1,3 +1,16 @@
+# Changelog — Portal Orang Tua
+
+## 2026-11-29b — Riwayat Kuis: perbaiki header (shell top-header)
+
+- **Masalah:** header `riwayat-kuis.html` memakai pola lama (`topbar` + `topAvatar` + teks «Keluar»). Inisial dari nama sesi ortu («Orang tua · …») tampil sebagai «OC» menempel di kiri judul; tanggal dan tombol keluar berantakan.
+- **Perbaikan:** samakan shell dengan halaman portal lain:
+  - `header.top-header` — kiri: judul «Riwayat Kuis» + `#tanggalHari`; kanan: `#childAv` + `#profilNama` + `#profilMeta` + `btnLogoutTop` (ikon).
+  - Konten dibungkus `main.main-inner` > `.page-pad`.
+  - JS mengisi profil **ananda** (bukan string sesi ortu) lewat `loadSiswaByIds` + `inisial(namaAnak)`.
+- File: `riwayat-kuis.html` saja.
+- Antiregresi: §34 butir 8–9; §31 daftar shell + `riwayat-kuis`.
+
+
 ## 2026-11-29 — Riwayat Kuis (dari guru + latihan mandiri)
 
 - **Halaman baru** `riwayat-kuis.html`: tab **Dari guru** (`lms_jawaban`) dan **Latihan mandiri** (`lms_latihan_mandiri`).
@@ -8,7 +21,6 @@
 - File: `riwayat-kuis.html`, `beranda.html`, `riwayat-tugas.html` (nav), `assets/firebase.js`.
 - Antiregresi: §34.
 
-# Changelog — Portal Orang Tua
 
 
 ## 2026-11-27g — Riwayat Tugas: «Lewat tenggat» tetap muncul di tugas lama yang sudah dinilai (perketat)
