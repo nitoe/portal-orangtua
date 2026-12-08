@@ -1,3 +1,17 @@
+## §35 Kegiatan di Rumah (kuesioner orang tua) (2026-12-07)
+
+1. **Sesi baca portal tetap NISN/localStorage** (§34.1). Firebase Auth (custom token `ortuPortal`) dipakai HANYA oleh `kegiatan-rumah.js` untuk menulis dokumen `kuesioner_rumah/{siswaId}_{taSlug}_{semester}` dan foto anaknya. Jangan memakai token ini atau `window.__fb.auth` untuk membaca data lain, dan jangan mengubah `loginOrangtua`.
+2. **`kegiatan-rumah.js` tidak boleh mengimpor `firebase.js`** (modul ini memakai `window.__fb`, diisi oleh `firebase.js` via `shell-nav.js`). Alasannya §32: tiap URL `?v=` = salinan modul baru. Halaman pemakai wajib mengimpor `shell-nav.js` lebih dulu. SDK Functions/Storage dimuat dinamis dari gstatic versi yang sama dengan `firebase.js` (10.12.2): naikkan bersamaan.
+3. **Tampil hanya setelah dipublikasikan wali kelas.** Kartu/menu bergantung pada `cariGerbangBuka(kelas)` (query `kuesioner_rumah_gerbang` where kelas == anak, buka == true; baca publik). Jangan menampilkan kartu tanpa pemeriksaan ini. Kegagalan pemeriksaan di beranda harus diam-diam (beranda tetap berfungsi).
+4. **Bank pertanyaan** `assets/kegiatan-rumah-bank.js` adalah SALINAN `src/types/kuesionerRumah.ts` (SDM01Penilaian). Id `{kebiasaanId}_{n}`, urutan opsi, dan `VERSI_BANK` harus sama; nilai tersimpan = INDEKS opsi 0–3, «Tidak tahu» = kunci dihapus dari `jawaban` (bukan 0). Jangan mengubah teks/jumlah butir di portal saja. Id kebiasaan olahraga = `olahraga`. Teks tidak boleh menyebut nama program.
+5. **Path foto**: `kuesioner_rumah/{taSlug}/{semester}/{kelas}/{siswaId}/{kebiasaanId}_{1|2}.jpg`, `taSlug` = `2026-2027` (garis miring diganti `-`), `kelas` diambil dari claim token (bukan dari sesi lokal). JPEG < 1,5 MB (`mampatkanFoto` mencoba kualitas turun bertahap). Tidak ada video. Setelah tiap unggah/hapus foto, daftar foto langsung disimpan ke dokumen agar wali kelas bisa menghapusnya setelah rapor selesai (foto yang tidak tercatat di dokumen tidak ikut terhapus).
+6. **Isian yang ada diperbarui dengan `updateDoc`**, bukan `setDoc` penuh: rules hanya mengizinkan orang tua mengubah `jawaban, foto, cerita, versiBank, dikirimAt, updatedAt`; menimpa seluruh dokumen akan menghapus `ditinjauAt` milik wali kelas dan ditolak.
+7. **NISN sementara** di `sessionStorage['po_ortu_nisn']` hanya diisi `index.html` saat login ortu dan dihapus oleh `pastikanMasuk`. Jangan menyimpannya di localStorage atau mengirimnya ke tempat lain. Login admin di browser yang sama akan tergantikan bila orang tua membuka halaman ini (satu sesi Firebase Auth per browser).
+8. `Permissions-Policy: camera=()` di `firebase.json` tidak menghalangi `<input type="file" accept="image/*">`; jangan memakai `getUserMedia` untuk foto.
+9. **Tes:** (a) gerbang ditutup → tidak ada kartu di beranda, halaman langsung menampilkan «Belum tersedia»; (b) dibuka → kartu muncul, isi + kirim → dokumen terbentuk, ulangi → terbarui tanpa error permission; (c) foto > ukuran asli besar → terunggah < 1,5 MB, muncul miniatur, bisa dihapus; (d) NISN salah 5× → terkunci 10 menit (pesan dari server); (e) demo mode (`po_force_demo`) berjalan tanpa Firebase.
+
+---
+
 ## §34 Riwayat Kuis portal (2026-11-29, diperbarui 29b)
 
 1. **Sesi ortu = NISN / localStorage**, bukan Firebase Auth. Jangan mengandalkan `anakSaya` / `isApprovedParent` untuk baca data kuis di portal. Pola yang dipakai: **baca terbuka** pada koleksi ringkas hasil (`lms_latihan_mandiri`, dan untuk skor kuis guru: `lms_jawaban`) seperti `lms_tugas_hasil_ortu`.

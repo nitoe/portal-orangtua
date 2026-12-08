@@ -1,0 +1,259 @@
+/**
+ * kegiatan-rumah.js — kuesioner «Kegiatan Ananda di Rumah» (Portal Orang Tua)
+ *
+ * Modul MANDIRI: tidak mengimpor firebase.js (agar tidak menambah salinan modul — ANTIREGRESI §32).
+ * Memakai window.__fb yang diisi firebase.js (dimuat lewat shell-nav.js di halaman pemanggil).
+ *
+ * Alur:
+ *  1. cariGerbangBuka(kelas): wali kelas sudah «membuka» isian? (kuesioner_rumah_gerbang, baca publik).
+ *  2. pastikanMasuk(siswaId, nisn?): Cloud Function loginOrtuPortal → signInWithCustomToken.
+ *     Token ini HANYA untuk menulis kuesioner dan foto anaknya sendiri (ANTIREGRESI SDM01Penilaian §Kuesioner.Rumah).
+ *  3. muatIsian / simpanIsian / unggahFoto / hapusFoto.
+ */
+import { VERSI_BANK, BANK } from './kegiatan-rumah-bank.js?v=20261207a';
+
+const SDK = 'https://www.gstatic.com/firebasejs/10.12.2/';
+export const REGION = 'asia-southeast2';
+export const KUNCI_NISN = 'po_ortu_nisn';
+export const MAKS_FOTO_PER_KEBIASAAN = 2;
+export const BATAS_CERITA = 500;
+const MAKS_BYTE_FOTO = 1400 * 1024; // < 1,5 MB (batas storage.rules)
+const SISI_MAKS = 1280;
+
+const KUNCI_DEMO = 'po_demo_kegiatan_rumah';
+
+export const slugTa = (ta) => String(ta || '').replace(/\//g, '-');
+export const idDokumen = (siswaId, g) => `${siswaId}_${slugTa(g.tahunAjaran)}_${g.semester}`;
+export const awalanFoto = (kelas, siswaId, g) =>
+  `kuesioner_rumah/${slugTa(g.tahunAjaran)}/${g.semester}/${kelas}/${siswaId}/`;
+
+const fb = () => (typeof window !== 'undefined' ? window.__fb || null : null);
+export const modeDemo = () => !fb();
+
+/* ------------------------------------------------------------------ Gerbang */
+
+/**
+ * Periode yang sedang DIBUKA wali kelas untuk kelas ini, atau null bila tidak ada.
+ * Bila lebih dari satu terbuka, ambil yang terbaru (tahun ajaran, lalu semester).
+ */
+export async function cariGerbangBuka(kelas) {
+  const k = String(kelas || '').trim().toUpperCase();
+  if (!k) return null;
+  const f = fb();
+  if (!f) return { kelas: k, tahunAjaran: '2026/2027', semester: '1', demo: true };
+  const { db, fsMod } = f;
+  const q = fsMod.query(
+    fsMod.collection(db, 'kuesioner_rumah_gerbang'),
+    fsMod.where('kelas', '==', k),
+    fsMod.where('buka', '==', true)
+  );
+  const snap = await fsMod.getDocs(q);
+  const baris = [];
+  snap.forEach((d) => {
+    const x = d.data();
+    if (x.buka === true && x.tahunAjaran && (x.semester === '1' || x.semester === '2')) {
+      baris.push({ kelas: k, tahunAjaran: String(x.tahunAjaran), semester: x.semester });
+    }
+  });
+  baris.sort((a, b) => `${b.tahunAjaran}_${b.semester}`.localeCompare(`${a.tahunAjaran}_${a.semester}`));
+  return baris[0] || null;
+}
+
+/* ------------------------------------------------------------------ Masuk (token) */
+
+export function pesanGalatMasuk(err) {
+  const code = String(err?.code || '');
+  if (code.includes('permission-denied')) return 'NISN tidak sesuai.';
+  if (code.includes('resource-exhausted')) return err.message || 'Terlalu banyak percobaan. Coba lagi nanti.';
+  if (code.includes('failed-precondition')) return err.message || 'NISN ananda belum terdaftar. Hubungi wali kelas.';
+  if (code.includes('invalid-argument')) return 'Isian tidak lengkap.';
+  if (code === 'perlu-nisn') return 'Masukkan NISN ananda untuk mengisi.';
+  return 'Belum dapat masuk untuk mengisi. Periksa koneksi lalu coba lagi.';
+}
+
+/**
+ * Pastikan Firebase Auth memegang token orang tua untuk siswaId ini.
+ * @param {string} siswaId
+ * @param {string} [nisn] NISN yang baru diketik (bila tidak ada, dipakai yang tersimpan sementara saat login)
+ * @returns {Promise<{kelas:string}>} kelas dari claim token (sumber kebenaran untuk path/ID)
+ * @throws galat dengan code 'perlu-nisn' bila NISN tidak tersedia
+ */
+export async function pastikanMasuk(siswaId, nisn) {
+  const f = fb();
+  if (!f) return { kelas: '' };
+  const { app, auth, authMod } = f;
+  try { if (auth.authStateReady) await auth.authStateReady(); } catch (_) {}
+
+  const uid = 'ortu_portal_' + siswaId;
+  if (auth.currentUser && auth.currentUser.uid === uid) {
+    const t = await auth.currentUser.getIdTokenResult();
+    if (t.claims && t.claims.ortuPortal === true && t.claims.siswaId === siswaId) {
+      return { kelas: String(t.claims.kelas || '') };
+    }
+  }
+
+  let nomor = String(nisn || '').trim();
+  if (!nomor) {
+    try { nomor = String(sessionStorage.getItem(KUNCI_NISN) || '').trim(); } catch (_) {}
+  }
+  if (!nomor) throw Object.assign(new Error('Perlu NISN'), { code: 'perlu-nisn' });
+
+  const fnMod = await import(SDK + 'firebase-functions.js');
+  const fns = fnMod.getFunctions(app, REGION);
+  const hasil = await fnMod.httpsCallable(fns, 'loginOrtuPortal')({ siswaId, nisn: nomor });
+  await authMod.signInWithCustomToken(auth, hasil.data.token);
+  try { sessionStorage.removeItem(KUNCI_NISN); } catch (_) {}
+  return { kelas: String(hasil.data?.sesi?.kelas || '') };
+}
+
+/* ------------------------------------------------------------------ Isian */
+
+function bersihJawaban(raw) {
+  const out = {};
+  const src = raw && typeof raw === 'object' ? raw : {};
+  for (const g of BANK) {
+    for (const p of g.pertanyaan) {
+      const v = src[p.id];
+      if (Number.isInteger(v) && v >= 0 && v <= 3) out[p.id] = v;
+    }
+  }
+  return out;
+}
+
+/** Isian yang sudah ada (atau null bila belum pernah menyimpan). */
+export async function muatIsian(siswaId, g) {
+  const f = fb();
+  if (!f) {
+    try {
+      const all = JSON.parse(localStorage.getItem(KUNCI_DEMO) || '{}');
+      return all[idDokumen(siswaId, g)] || null;
+    } catch (_) { return null; }
+  }
+  const { db, fsMod } = f;
+  const snap = await fsMod.getDoc(fsMod.doc(db, 'kuesioner_rumah', idDokumen(siswaId, g)));
+  if (!snap.exists()) return null;
+  const d = snap.data();
+  return {
+    jawaban: bersihJawaban(d.jawaban),
+    foto: Array.isArray(d.foto) ? d.foto.filter((x) => typeof x === 'string') : [],
+    cerita: String(d.cerita || '').slice(0, BATAS_CERITA),
+    terkirim: !!d.dikirimAt,
+    ditinjau: !!d.ditinjauAt,
+  };
+}
+
+/**
+ * Simpan isian. kirim=true menandai «terkirim» (dikirimAt); kirim=false hanya menyimpan perubahan
+ * (dipakai otomatis setelah unggah/hapus foto agar daftar foto selalu tercatat).
+ * @param {{siswaId:string,kelas:string,g:object,jawaban:object,cerita:string,foto:string[],ada:boolean,kirim:boolean}} p
+ *   ada = dokumen sudah ada (update) atau belum (create)
+ */
+export async function simpanIsian({ siswaId, kelas, g, jawaban, cerita, foto, ada, kirim }) {
+  const j = bersihJawaban(jawaban);
+  const teks = String(cerita || '').trim().slice(0, BATAS_CERITA);
+  const f = fb();
+  if (!f) {
+    const all = JSON.parse(localStorage.getItem(KUNCI_DEMO) || '{}');
+    const lama = all[idDokumen(siswaId, g)] || {};
+    all[idDokumen(siswaId, g)] = { jawaban: j, cerita: teks, foto, terkirim: kirim || !!lama.terkirim, ditinjau: false };
+    localStorage.setItem(KUNCI_DEMO, JSON.stringify(all));
+    return;
+  }
+  const { db, fsMod } = f;
+  const ref = fsMod.doc(db, 'kuesioner_rumah', idDokumen(siswaId, g));
+  const ubah = {
+    jawaban: j,
+    foto: foto.slice(0, MAKS_FOTO_PER_KEBIASAAN * BANK.length),
+    cerita: teks,
+    versiBank: VERSI_BANK,
+    updatedAt: fsMod.serverTimestamp(),
+  };
+  if (kirim) ubah.dikirimAt = fsMod.serverTimestamp();
+  if (ada) {
+    await fsMod.updateDoc(ref, ubah);
+  } else {
+    await fsMod.setDoc(ref, {
+      siswaId,
+      kelas,
+      tahunAjaran: g.tahunAjaran,
+      semester: g.semester,
+      ...ubah,
+    });
+  }
+}
+
+/* ------------------------------------------------------------------ Foto */
+
+/** Perkecil + ubah ke JPEG lewat canvas (metadata EXIF/lokasi otomatis hilang). */
+export async function mampatkanFoto(file) {
+  if (!file || !/^image\//.test(file.type)) throw new Error('Berkas bukan gambar.');
+  let bmp;
+  try {
+    bmp = await createImageBitmap(file, { imageOrientation: 'from-image' });
+  } catch (_) {
+    bmp = await new Promise((ok, gagal) => {
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => { URL.revokeObjectURL(url); ok(img); };
+      img.onerror = () => { URL.revokeObjectURL(url); gagal(new Error('Gambar tidak dapat dibaca.')); };
+      img.src = url;
+    });
+  }
+  const w0 = bmp.width, h0 = bmp.height;
+  const skala = Math.min(1, SISI_MAKS / Math.max(w0, h0));
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.max(1, Math.round(w0 * skala));
+  canvas.height = Math.max(1, Math.round(h0 * skala));
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.drawImage(bmp, 0, 0, canvas.width, canvas.height);
+  if (bmp.close) bmp.close();
+  for (const mutu of [0.82, 0.7, 0.58, 0.45]) {
+    const blob = await new Promise((ok) => canvas.toBlob(ok, 'image/jpeg', mutu));
+    if (blob && blob.size <= MAKS_BYTE_FOTO) return blob;
+  }
+  throw new Error('Foto terlalu besar. Coba foto lain.');
+}
+
+async function storageTools() {
+  const f = fb();
+  const sMod = await import(SDK + 'firebase-storage.js');
+  return { sMod, storage: sMod.getStorage(f.app) };
+}
+
+/**
+ * Unggah satu foto untuk kebiasaan tertentu (slot 1 atau 2). Mengembalikan path Storage.
+ * Tidak ada di mode demo (mengembalikan path palsu tanpa unggah).
+ */
+export async function unggahFoto({ siswaId, kelas, g, kebiasaanId, slot, file }) {
+  const path = `${awalanFoto(kelas, siswaId, g)}${kebiasaanId}_${slot}.jpg`;
+  const blob = await mampatkanFoto(file);
+  if (!fb()) return path;
+  const { sMod, storage } = await storageTools();
+  await sMod.uploadBytes(sMod.ref(storage, path), blob, { contentType: 'image/jpeg' });
+  return path;
+}
+
+export async function hapusFoto(path) {
+  if (!fb()) return;
+  const { sMod, storage } = await storageTools();
+  try {
+    await sMod.deleteObject(sMod.ref(storage, path));
+  } catch (e) {
+    if (!String(e?.code || '').includes('object-not-found')) throw e;
+  }
+}
+
+export async function urlFoto(path) {
+  if (!fb()) return '';
+  const { sMod, storage } = await storageTools();
+  return sMod.getDownloadURL(sMod.ref(storage, path));
+}
+
+/** Kebiasaan asal sebuah path foto: «…/olahraga_1.jpg» → «olahraga». */
+export function kebiasaanDariPath(path) {
+  const nama = String(path || '').split('/').pop() || '';
+  const m = nama.match(/^([A-Za-z]+)_[12]\.jpg$/);
+  return m ? m[1] : null;
+}

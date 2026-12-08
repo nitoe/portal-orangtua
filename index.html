@@ -493,6 +493,9 @@
       label.innerHTML = '<span class="spinner"></span>';
       try {
         await loginOrangtuaBySiswa({ siswaId, password });
+        // Simpan NISN sementara (hanya tab ini) agar halaman «Kegiatan di Rumah» bisa masuk ke Cloud Function
+        // tanpa meminta NISN lagi. Dihapus begitu dipakai (assets/kegiatan-rumah.js) atau saat tab ditutup.
+        try { sessionStorage.setItem('po_ortu_nisn', String(password).trim()); } catch (_) {}
         showToast('Berhasil masuk');
         setTimeout(() => { location.href = 'beranda.html'; }, 450);
       } catch (err) {

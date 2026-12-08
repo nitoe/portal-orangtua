@@ -282,6 +282,10 @@
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M9 12l2 2 4-4"/></svg>
             Riwayat Kuis
           </a>
+          <a class="side-link hidden" href="kegiatan-rumah.html" id="navKegiatanRumah">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-9.5z"/><path d="M9 21v-6h6v6"/></svg>
+            Kegiatan di Rumah
+          </a>
           <a class="side-link hidden" href="tryout-tka.html" id="navTryOutTka">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19V5M4 19h16M8 17V9M12 17v-5M16 17V7" stroke-linecap="round"/></svg>
             Try Out TKA
@@ -424,6 +428,18 @@
                   <div class="feature-desc">Dari guru &amp; latihan mandiri</div>
                 </div>
               </a>
+              <a class="feature-card hidden" href="kegiatan-rumah.html" id="hubKegiatanRumah">
+                <div class="feature-top">
+                  <div class="feature-icon">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-9.5z"/><path d="M9 21v-6h6v6"/></svg>
+                  </div>
+                  <span class="badge badge-pending">Perlu diisi</span>
+                </div>
+                <div>
+                  <div class="feature-title">Kegiatan di Rumah</div>
+                  <div class="feature-desc">Isian singkat dari orang tua</div>
+                </div>
+              </a>
               <div class="feature-card disabled">
                 <div class="feature-top">
                   <div class="feature-icon" style="background:var(--surface-3);color:var(--muted-2)">
@@ -541,6 +557,16 @@
       if (anak.kelas) $('profilTag').textContent = `Kelas ${anak.kelas}`;
 
       applyTkaVisibility(anak.kelas || '');
+
+      // Kuesioner «Kegiatan di Rumah»: kartu/menu baru muncul bila wali kelas sudah membuka isian.
+      // Gagal diam-diam (tidak boleh mengganggu beranda). Modul ini tidak mengimpor firebase.js (§32).
+      import('./assets/kegiatan-rumah.js?v=20261207a')
+        .then((m) => m.cariGerbangBuka(anak.kelas))
+        .then((g) => {
+          if (!g) return;
+          ['hubKegiatanRumah', 'navKegiatanRumah'].forEach((id) => $(id)?.classList.remove('hidden'));
+        })
+        .catch(() => {});
 
       const card = $('statusCard');
       try {

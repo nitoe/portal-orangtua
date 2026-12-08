@@ -1,5 +1,18 @@
 # Changelog — Portal Orang Tua
 
+## 2026-12-07 — Kegiatan di Rumah (kuesioner orang tua, Tahap B)
+
+- **Halaman baru** `kegiatan-rumah.html`: 28 pertanyaan frekuensi (7 kelompok × 4, pilihan «Tidak tahu»), foto opsional (maks. 2 per kelompok, dimampatkan jadi JPEG di perangkat, EXIF dibuang), catatan ≤ 500 karakter. Jawaban boleh diperbarui selama wali kelas membuka isian.
+- **Hanya tampil bila dibuka wali kelas:** kartu «Kegiatan di Rumah» dan menu sidebar di `beranda.html` tersembunyi sampai ada dokumen `kuesioner_rumah_gerbang` kelas anak dengan `buka == true`. Bila halaman dibuka langsung saat masih ditutup → pesan «Belum tersedia».
+- **Masuk untuk menulis:** `assets/kegiatan-rumah.js` memanggil Cloud Function `loginOrtuPortal` (region asia-southeast2) lalu `signInWithCustomToken`. NISN diambil dari `sessionStorage['po_ortu_nisn']` yang diisi `index.html` saat login (dihapus setelah dipakai); bila tidak ada, halaman meminta NISN sekali lagi. Sesi baca-saja portal (NISN di localStorage) TIDAK berubah.
+- **File baru:** `kegiatan-rumah.html`, `assets/kegiatan-rumah.js`, `assets/kegiatan-rumah-bank.js` (salinan bank pertanyaan v1 dari SDM01Penilaian).
+- **File diubah:** `beranda.html` (kartu + sidebar tersembunyi + cek gerbang), `index.html` (simpan NISN sementara).
+- **Tidak diubah:** `assets/firebase.js`, `assets/shell-nav.js` → tidak ada kenaikan `?v=` pada import yang sudah ada (§32 aman).
+- **Prasyarat deploy:** paket Tahap A SDM01Penilaian (functions `loginOrtuPortal`, firestore.rules, storage.rules) harus sudah live. Tanpa itu kartu tidak muncul (gerbang tidak pernah terbuka).
+- Antiregresi: §35.
+
+---
+
 ## 2026-11-29b — Riwayat Kuis: perbaiki header (shell top-header)
 
 - **Masalah:** header `riwayat-kuis.html` memakai pola lama (`topbar` + `topAvatar` + teks «Keluar»). Inisial dari nama sesi ortu («Orang tua · …») tampil sebagai «OC» menempel di kiri judul; tanggal dan tombol keluar berantakan.
