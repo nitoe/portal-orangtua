@@ -1,5 +1,25 @@
 # Changelog — Portal Orang Tua
 
+## 2026-12-08b — Perbaikan tampilan jendela login
+
+- **Masalah:** di `index.html` kontrol form (pilihan kelas/nama, kolom NISN, tombol mata, tombol «Masuk», teks petunjuk, pesan galat) tampil polos bawaan browser: label sebaris, tanpa bingkai, tombol abu-abu. Penyebabnya `assets/style.css` tidak memuat aturan dasar `.field` / `.btn`, sedangkan `index.html` hanya menimpa ukurannya (rem) di dalam `.panel-card`.
+- **Perbaikan:** aturan dasar (label, input/select dengan bingkai + fokus, panah pilihan, status nonaktif, tombol mata, petunjuk, kotak galat, tombol utama dengan hover/disabled/fokus) ditambahkan di blok `<style>` `index.html`, tetap di-scope `.panel-card`.
+- **Perbaikan kedua:** pada layar ≤ 900px panel hero kiri tidak tersembunyi karena aturan `.hero { display:none }` kalah urutan dari definisi `.hero` di bawahnya; kini `.shell .hero`, sehingga di ponsel hanya kartu login (dengan logo `mobile-brand`) yang tampil.
+- **File diubah:** `index.html`, `CHANGELOG.md`, `ANTIREGRESI.md`. `style.css`, `firebase.js` tidak berubah, jadi tidak ada `?v=` yang perlu dinaikkan. Tidak ada perubahan rules.
+
+---
+
+## 2026-12-08 — Kegiatan di Rumah: tampilan langkah demi langkah, pilihan «Selalu»
+
+- **Tampilan baru** `kegiatan-rumah.html`: satu kelompok kebiasaan per langkah (7 langkah + penutup) dengan bilah kemajuan yang bisa diketuk, kartu berikon, pilihan jawaban berupa ubin (penanda empat titik + keterangan hari), pilihan «Saya tidak tahu» yang jelas, bilah «Kembali / Lanjut» yang menempel di bawah (mobile: di atas navigasi bawah), dan layar penutup berisi ringkasan per kelompok, catatan, dan tombol kirim. Draf tersimpan otomatis saat pindah langkah.
+- **Catatan tentang foto** (kartu hijau di atas halaman + satu baris di tiap kotak foto): foto opsional, pilih foto yang sopan, menutup aurat, tanpa wajah orang lain atau data pribadi; disimpan di penyimpanan aman sekolah, hanya terlihat oleh orang tua, wali kelas, dan admin; lokasi dibuang otomatis; dihapus sekolah setelah rapor semester selesai. Bahasa hangat dan islami.
+- **Layar lebar (≥ 1000px)**: pengantar selebar halaman, daftar langkah vertikal (nomor, judul, jumlah terjawab) menempel di kiri, kartu isian mengisi sisa lebar; tidak ada lagi ruang kosong di kiri-kanan. Layar sempit tetap memakai bilah kemajuan di atas.
+- **Skala jawaban**: «Hampir tidak pernah / Kadang-kadang / Sering / **Selalu**» dengan keterangan (kurang dari 1 hari seminggu / 1–2 hari / 3–6 hari / setiap hari). Mengganti «Hampir setiap hari». Nilai tersimpan tetap indeks 0–3. Bank pertanyaan naik ke **versi 2** (`assets/kegiatan-rumah-bank.js`, tambah `OPSI_KETERANGAN`), selaras SDM01Penilaian 2026-12-08f.
+- **File diubah:** `kegiatan-rumah.html`, `assets/kegiatan-rumah-bank.js`, `assets/kegiatan-rumah.js` (versi bank saja), `beranda.html` (`?v=` import modul → `20261208a`), `CHANGELOG.md`, `ANTIREGRESI.md`.
+- `firebase.js`, `shell-nav.js`, `index.html` tidak berubah. Tidak ada perubahan rules.
+
+---
+
 ## 2026-12-07 — Kegiatan di Rumah (kuesioner orang tua, Tahap B)
 
 - **Halaman baru** `kegiatan-rumah.html`: 28 pertanyaan frekuensi (7 kelompok × 4, pilihan «Tidak tahu»), foto opsional (maks. 2 per kelompok, dimampatkan jadi JPEG di perangkat, EXIF dibuang), catatan ≤ 500 karakter. Jawaban boleh diperbarui selama wali kelas membuka isian.

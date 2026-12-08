@@ -1,18 +1,26 @@
 /**
  * Bank pertanyaan «Kegiatan Ananda di Rumah» — SALINAN dari SDM01Penilaian
- * (src/types/kuesionerRumah.ts, VERSI_BANK_KUESIONER = 1).
+ * (src/types/kuesionerRumah.ts, VERSI_BANK_KUESIONER = 2).
  * Portal tidak bisa mengimpor TypeScript, jadi disalin manual. JANGAN mengubah isi/urutan/id di sini
  * tanpa mengubah sumbernya di SDM01Penilaian (dan firestore.rules: kunciJawabanRumah) lalu menaikkan versi.
  * Id kebiasaan = id 7KAIH di SDM01Penilaian (mis. «olahraga»). Teks tidak menyebut nama program.
  */
-export const VERSI_BANK = 1;
+export const VERSI_BANK = 2;
 
 /** Urut dari paling jarang (indeks 0) ke paling sering (indeks 3). Disimpan sebagai indeks 0..3. */
 export const OPSI_FREKUENSI = [
   "Hampir tidak pernah",
   "Kadang-kadang",
   "Sering",
-  "Hampir setiap hari"
+  "Selalu"
+];
+
+/** Keterangan kecil di bawah tiap pilihan. */
+export const OPSI_KETERANGAN = [
+  "kurang dari 1 hari seminggu",
+  "1–2 hari seminggu",
+  "3–6 hari seminggu",
+  "setiap hari"
 ];
 
 export const BANK = [

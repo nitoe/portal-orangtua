@@ -8,55 +8,133 @@
   <link rel="icon" type="image/png" href="assets/favicon-32.png">
   <link rel="stylesheet" href="assets/style.css?v=20261129a">
   <style>
-    .kr-page { display: flex; flex-direction: column; gap: 18px; max-width: 52rem; }
-    .kr-intro { font-size: 13.5px; color: var(--muted); margin: 0; line-height: 1.6; }
-    .kr-status { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; font-size: 13px; }
-    .kr-grup { padding: 18px; display: flex; flex-direction: column; gap: 16px; }
-    .kr-grup h3 { margin: 0; font-size: 15px; }
-    .kr-q { display: flex; flex-direction: column; gap: 8px; padding-top: 12px; border-top: 1px solid var(--border); }
-    .kr-q:first-of-type { border-top: 0; padding-top: 0; }
-    .kr-q-teks { font-size: 13.5px; line-height: 1.5; color: var(--text, inherit); }
-    .kr-opsi { display: flex; flex-wrap: wrap; gap: 8px; }
-    .kr-opsi label {
-      display: inline-flex; align-items: center; gap: 6px; cursor: pointer;
-      font-size: 12.5px; padding: 8px 12px; border-radius: 999px; min-height: 40px;
-      border: 1px solid var(--border); background: var(--surface); user-select: none;
+    .kr-page { display: flex; flex-direction: column; gap: 16px; width: 100%; max-width: none; padding-bottom: 24px; }
+    .kr-hero {
+      border-radius: var(--radius-xl); padding: 18px 20px; color: #fff;
+      background: radial-gradient(120% 140% at 100% 0%, var(--muh-400) 0%, transparent 55%), linear-gradient(135deg, var(--muh-600), var(--muh-800));
+      box-shadow: var(--shadow-md);
     }
-    .kr-opsi input { position: absolute; opacity: 0; pointer-events: none; }
-    .kr-opsi label:has(input:checked) { background: var(--muh-700, #313083); color: #fff; border-color: transparent; }
-    .kr-opsi label:has(input:focus-visible) { outline: 2px solid var(--muh-500, #5b5bd6); outline-offset: 2px; }
-    .kr-opsi label.tt:has(input:checked) { background: var(--surface-3); color: var(--muted); border-color: var(--border); }
-    .kr-foto { display: flex; flex-direction: column; gap: 8px; padding-top: 12px; border-top: 1px dashed var(--border); }
-    .kr-foto-judul { font-size: 12.5px; color: var(--muted); }
-    .kr-foto-list { display: flex; flex-wrap: wrap; gap: 10px; }
-    .kr-thumb { position: relative; width: 96px; height: 96px; border-radius: 10px; overflow: hidden; border: 1px solid var(--border); background: var(--surface-3); }
+    .kr-hero h2 { margin: 0 0 4px; font-size: 18px; font-weight: 750; letter-spacing: -0.01em; }
+    .kr-hero p { margin: 0; font-size: 13px; line-height: 1.55; color: rgba(255,255,255,.88); }
+    .kr-janji { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .kr-janji span { font-size: 11.5px; font-weight: 600; padding: 5px 10px; border-radius: 999px; background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.22); }
+    /* Desktop: hero selebar halaman, navigasi langkah di kiri, isian di kanan (tidak menyisakan ruang kosong). */
+    .kr-layout { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); align-items: start; }
+    .kr-samping { display: none; }
+    @media (min-width: 1000px) {
+      .kr-hero { display: flex; align-items: center; justify-content: space-between; gap: 28px; padding: 22px 28px; }
+      .kr-hero .kr-hero-teks { max-width: 44rem; }
+      .kr-hero p { font-size: 14px; }
+      .kr-janji { flex-direction: column; align-items: flex-start; margin-top: 0; flex: none; }
+      .kr-layout { grid-template-columns: 280px minmax(0, 1fr); gap: 20px; }
+      .kr-samping { display: block; position: sticky; top: 16px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-xl); box-shadow: var(--shadow-sm); padding: 10px; }
+      .kr-layout .kr-prog { display: none; }
+      .kr-card-body { padding: 8px 28px 24px; }
+      .kr-card-head { padding: 20px 28px; }
+      .kr-q-teks { font-size: 15.5px; }
+      .kr-bar { position: sticky; left: auto; right: auto; bottom: 16px; }
+    }
+    @media (min-width: 1400px) { .kr-layout { grid-template-columns: 300px minmax(0, 1fr); } }
+    .kr-samping-judul { font-size: 11.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); padding: 8px 10px 6px; }
+    .kr-nav { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; border: 0; background: transparent; padding: 10px; border-radius: var(--radius-md); cursor: pointer; font: inherit; color: var(--ink-2); }
+    .kr-nav:hover { background: var(--surface-2); }
+    .kr-nav.now { background: var(--muh-50); color: var(--muh-800); }
+    .kr-nav-no { flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-size: 12.5px; font-weight: 700; background: var(--surface-3); color: var(--muted); }
+    .kr-nav.now .kr-nav-no { background: var(--muh-600); color: #fff; }
+    .kr-nav.full .kr-nav-no { background: var(--ok); color: #fff; }
+    .kr-nav.part .kr-nav-no { background: var(--muh-200); color: var(--muh-800); }
+    .kr-nav-t { flex: 1; min-width: 0; font-size: 13.5px; font-weight: 600; line-height: 1.25; }
+    .kr-nav-n { font-size: 12px; font-variant-numeric: tabular-nums; color: var(--muted); }
+    .kr-prog { display: flex; flex-direction: column; gap: 8px; }
+    .kr-prog-label { display: flex; justify-content: space-between; align-items: baseline; font-size: 12px; color: var(--muted); }
+    .kr-prog-label b { color: var(--ink); font-weight: 700; }
+    .kr-seg { display: grid; grid-template-columns: repeat(8, 1fr); gap: 5px; }
+    .kr-seg button { height: 8px; border: 0; padding: 0; border-radius: 99px; background: var(--surface-3); cursor: pointer; position: relative; transition: background .2s; }
+    .kr-seg button::after { content: ""; position: absolute; inset: -10px 0; }
+    .kr-seg button.part { background: var(--muh-200); }
+    .kr-seg button.full { background: var(--ok); }
+    .kr-seg button.now { background: var(--muh-600); }
+    .kr-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-xl); box-shadow: var(--shadow-sm); overflow: hidden; }
+    .kr-card-head { display: flex; align-items: center; gap: 14px; padding: 16px 18px; border-bottom: 1px solid var(--border); background: linear-gradient(180deg, var(--muh-50), var(--surface)); }
+    .kr-ikon { flex: none; width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; color: #fff; background: linear-gradient(135deg, var(--muh-600), var(--muh-800)); box-shadow: 0 4px 10px rgba(49,48,131,.28); }
+    .kr-card-head h3 { margin: 0; font-size: 17px; font-weight: 750; letter-spacing: -0.01em; }
+    .kr-card-head small { display: block; margin-top: 2px; font-size: 12px; color: var(--muted); }
+    .kr-card-body { padding: 6px 18px 18px; }
+    .kr-q { padding: 18px 0; border-top: 1px solid var(--border); }
+    .kr-q:first-child { border-top: 0; }
+    .kr-q-teks { display: flex; gap: 10px; font-size: 14.5px; line-height: 1.5; font-weight: 550; color: var(--ink); margin-bottom: 12px; }
+    .kr-q-no { flex: none; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 700; background: var(--muh-50); color: var(--muh-700); margin-top: 1px; }
+    .kr-skala { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    @media (min-width: 640px) { .kr-skala { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+    .kr-pilih { position: relative; display: block; cursor: pointer; }
+    .kr-pilih input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+    .kr-pilih .tile { display: flex; flex-direction: column; gap: 3px; height: 100%; padding: 11px 12px; min-height: 68px; border: 1.5px solid var(--border); border-radius: var(--radius-md); background: var(--surface); transition: border-color .15s, background .15s, box-shadow .15s, transform .1s; }
+    .kr-pilih:hover .tile { border-color: var(--muh-400); }
+    .kr-pilih:active .tile { transform: scale(.98); }
+    .kr-pilih .titik { display: flex; gap: 3px; margin-bottom: 2px; }
+    .kr-pilih .titik i { width: 7px; height: 7px; border-radius: 50%; background: var(--border-strong); }
+    .kr-pilih .titik i.on { background: var(--muh-400); }
+    .kr-pilih .lab { font-size: 13px; font-weight: 700; color: var(--ink); line-height: 1.25; }
+    .kr-pilih .ket { font-size: 11px; color: var(--muted); line-height: 1.3; }
+    .kr-pilih input:checked + .tile { border-color: var(--muh-600); background: var(--muh-600); box-shadow: 0 4px 12px rgba(49,48,131,.3); }
+    .kr-pilih input:checked + .tile .lab { color: #fff; }
+    .kr-pilih input:checked + .tile .ket { color: rgba(255,255,255,.82); }
+    .kr-pilih input:checked + .tile .titik i { background: rgba(255,255,255,.4); }
+    .kr-pilih input:checked + .tile .titik i.on { background: #fff; }
+    .kr-pilih input:focus-visible + .tile { outline: 3px solid var(--muh-200); outline-offset: 2px; }
+    .kr-tt { margin-top: 8px; display: flex; justify-content: flex-end; }
+    .kr-tt label { position: relative; font-size: 12px; color: var(--muted); cursor: pointer; padding: 6px 12px; border-radius: 99px; border: 1px dashed var(--border-strong); }
+    .kr-tt input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+    .kr-tt label:has(input:checked) { background: var(--surface-3); color: var(--ink-2); border-style: solid; font-weight: 600; }
+    .kr-tt label:has(input:focus-visible) { outline: 3px solid var(--muh-200); }
+    .kr-foto { margin-top: 6px; padding: 14px; border-radius: var(--radius-lg); background: var(--surface-2); border: 1px dashed var(--border-strong); }
+    .kr-foto-judul { font-size: 13px; font-weight: 650; color: var(--ink-2); }
+    .kr-foto-judul small { font-weight: 500; color: var(--muted); }
+    .kr-foto-list { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+    .kr-thumb { position: relative; width: 92px; height: 92px; border-radius: 12px; overflow: hidden; border: 1px solid var(--border); background: var(--surface-3); box-shadow: var(--shadow-sm); }
     .kr-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .kr-thumb button {
-      position: absolute; top: 4px; right: 4px; width: 28px; height: 28px; border-radius: 50%;
-      border: 0; background: rgba(0,0,0,.65); color: #fff; font-size: 16px; line-height: 1; cursor: pointer;
-    }
-    .kr-tambah {
-      display: inline-flex; align-items: center; justify-content: center; text-align: center;
-      width: 96px; height: 96px; border-radius: 10px; border: 1.5px dashed var(--border);
-      font-size: 12px; color: var(--muted); cursor: pointer; padding: 6px;
-    }
-    .kr-tambah.sibuk { opacity: .6; pointer-events: none; }
+    .kr-thumb button { position: absolute; top: 4px; right: 4px; width: 28px; height: 28px; border-radius: 50%; border: 0; background: rgba(18,20,31,.72); color: #fff; font-size: 16px; line-height: 1; cursor: pointer; }
+    .kr-tambah { display: inline-flex; flex-direction: column; gap: 4px; align-items: center; justify-content: center; text-align: center; width: 92px; height: 92px; border-radius: 12px; border: 1.5px dashed var(--muh-400); background: var(--surface); font-size: 11.5px; font-weight: 600; color: var(--muh-700); cursor: pointer; padding: 6px; }
+    .kr-tambah:hover { background: var(--muh-50); }
+    .kr-tambah.sibuk { opacity: .55; pointer-events: none; }
     .kr-tambah input { display: none; }
-    .kr-cerita textarea {
-      width: 100%; min-height: 96px; resize: vertical; padding: 10px 12px; font: inherit; font-size: 14px;
-      border: 1px solid var(--border); border-radius: 10px; background: var(--surface);
+    .kr-ringkas { display: grid; gap: 8px; margin: 14px 0; }
+    .kr-ringkas button { display: flex; align-items: center; justify-content: space-between; gap: 10px; text-align: left; cursor: pointer; padding: 11px 14px; border-radius: var(--radius-md); border: 1px solid var(--border); background: var(--surface); font-size: 13px; }
+    .kr-ringkas button:hover { border-color: var(--muh-400); }
+    .kr-ringkas .n { font-weight: 700; font-variant-numeric: tabular-nums; color: var(--muted); }
+    .kr-ringkas .n.ok { color: var(--ok); }
+    .kr-cerita textarea { width: 100%; min-height: 104px; resize: vertical; padding: 12px 14px; font: inherit; font-size: 14px; line-height: 1.5; border: 1.5px solid var(--border); border-radius: var(--radius-md); background: var(--surface); }
+    .kr-cerita textarea:focus { outline: 3px solid var(--muh-100); border-color: var(--muh-400); }
+    .kr-hitung { font-size: 11.5px; color: var(--muted); text-align: right; margin-top: 4px; }
+    /* Mobile: bilah aksi menempel di atas navigasi bawah (fixed, karena kolom utama tidak menjadi kontainer gulir viewport). */
+    .kr-bar { position: fixed; left: 12px; right: 12px; bottom: calc(env(safe-area-inset-bottom, 0px) + 72px); z-index: 30; display: flex; gap: 10px; align-items: center; justify-content: space-between; padding: 10px; border-radius: var(--radius-xl); background: rgba(255,255,255,.95); backdrop-filter: blur(8px); border: 1px solid var(--border); box-shadow: var(--shadow-lg); }
+    .kr-page { padding-bottom: 96px; }
+    @media (min-width: 900px) {
+      .kr-bar { position: sticky; left: auto; right: auto; bottom: 16px; z-index: 5; }
+      .kr-page { padding-bottom: 24px; }
     }
-    .kr-hitung { font-size: 11.5px; color: var(--muted); text-align: right; }
-    .kr-aksi { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
-    .kr-btn {
-      border: 0; border-radius: 10px; padding: 12px 20px; font: inherit; font-weight: 650; font-size: 14px;
-      background: var(--muh-700, #313083); color: #fff; cursor: pointer; min-height: 44px;
-    }
-    .kr-btn:disabled { opacity: .55; cursor: default; }
+    .kr-btn { border: 0; border-radius: var(--radius-md); padding: 0 22px; min-height: 46px; font-weight: 700; font-size: 14.5px; cursor: pointer; background: var(--muh-600); color: #fff; box-shadow: 0 4px 12px rgba(49,48,131,.28); }
+    .kr-btn:hover { background: var(--muh-700); }
+    .kr-btn:disabled { opacity: .55; cursor: default; box-shadow: none; }
+    .kr-btn.ghost { background: var(--surface); color: var(--ink-2); border: 1.5px solid var(--border-strong); box-shadow: none; }
+    .kr-btn.ghost:hover { background: var(--surface-2); }
+    .kr-btn.ok { background: var(--ok); box-shadow: 0 4px 12px rgba(4,120,87,.28); }
+    .kr-btn.sembunyi { visibility: hidden; }
+    .kr-adab { display: flex; gap: 14px; padding: 16px 18px; border-radius: var(--radius-xl); background: linear-gradient(180deg, var(--ok-tint), #fff); border: 1px solid var(--ok-line); }
+    .kr-adab-ikon { flex: none; width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: #fff; color: var(--ok); border: 1px solid var(--ok-line); }
+    .kr-adab h3 { margin: 0 0 6px; font-size: 14.5px; font-weight: 750; color: var(--ink); }
+    .kr-adab p { margin: 0 0 8px; font-size: 13px; line-height: 1.65; color: var(--ink-2); }
+    .kr-adab p:last-child { margin-bottom: 0; }
+    .kr-adab ul { margin: 0 0 8px; padding-left: 18px; font-size: 13px; line-height: 1.65; color: var(--ink-2); }
+    .kr-adab .doa { font-style: italic; color: var(--ok); font-weight: 600; }
+    .kr-foto-pesan { margin: 4px 0 0; font-size: 12px; line-height: 1.5; color: var(--muted); }
+    .kr-status { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; font-size: 13px; }
     .kr-nisn { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-    .kr-nisn input { flex: 1 1 200px; min-height: 44px; padding: 0 12px; font: inherit; border: 1px solid var(--border); border-radius: 10px; }
-    .kr-galat { color: var(--danger); font-size: 13px; margin: 0; }
-    .kr-back { font-size: 13px; color: var(--muh-700, #313083); text-decoration: none; }
+    .kr-nisn input { flex: 1 1 200px; min-height: 46px; padding: 0 14px; font: inherit; border: 1.5px solid var(--border); border-radius: var(--radius-md); }
+    .kr-galat { color: var(--danger); font-size: 13px; margin: 0; background: var(--danger-tint); padding: 10px 12px; border-radius: var(--radius-md); }
+    .kr-sukses { background: var(--ok-tint); border: 1px solid var(--ok-line); color: var(--ok); padding: 10px 12px; border-radius: var(--radius-md); font-size: 13px; font-weight: 600; }
+    .kr-back { font-size: 13px; color: var(--muh-700); text-decoration: none; }
+    @media (prefers-reduced-motion: reduce) { .kr-pilih .tile, .kr-seg button { transition: none; } }
   </style>
 </head>
 <body>
@@ -137,18 +215,36 @@
         <main class="main-inner">
           <div class="page-pad">
           <div class="kr-page">
-            <p class="kr-intro">
-              Bapak/Ibu diminta mengisi gambaran singkat tentang kebiasaan ananda di rumah. Jawaban dibaca wali kelas
-              sebagai salah satu bahan untuk catatan pembiasaan ananda di rapor. Isilah sesuai keadaan sebenarnya;
-              tidak ada jawaban benar atau salah dan tidak untuk dibandingkan dengan anak lain. Bila belum tahu,
-              pilih «Tidak tahu». Foto bersifat opsional dan akan dihapus setelah rapor semester selesai.
-            </p>
-
-            <div class="kr-status" id="krStatus"></div>
-            <div id="krIsi">
-              <div class="empty-state"><p class="empty-desc">Memuat…</p></div>
+            <div class="kr-hero" id="krHero">
+              <div class="kr-hero-teks">
+              <h2>Kegiatan Ananda di Rumah</h2>
+              <p>Gambaran singkat dari Bapak/Ibu membantu wali kelas mengenal kebiasaan ananda di luar sekolah dan menjadi salah satu bahan catatan pembiasaan di rapor.</p>
+              </div>
+              <div class="kr-janji">
+                <span>Sekitar 5 menit</span>
+                <span>Tidak ada jawaban benar atau salah</span>
+                <span>Foto opsional, dihapus setelah rapor</span>
+              </div>
             </div>
-
+            <aside class="kr-adab" aria-labelledby="krAdabJudul">
+              <div class="kr-adab-ikon" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6z"/><path d="M9 12l2.2 2.2L15.5 10"/></svg>
+              </div>
+              <div>
+                <h3 id="krAdabJudul">Tentang foto kegiatan</h3>
+                <p>Bismillah. Foto bersifat <b>opsional</b>. Bapak/Ibu boleh tidak mengunggah foto sama sekali, dan jawaban Bapak/Ibu tetap kami hargai sepenuhnya.</p>
+                <p>Bila berkenan melampirkan, mohon pilih foto yang sopan dan menjaga kehormatan serta privasi ananda:</p>
+                <ul>
+                  <li>ananda berpakaian pantas dan menutup aurat, misalnya saat membantu di rumah, merapikan buku, atau berolahraga;</li>
+                  <li>tanpa wajah teman atau orang lain yang tidak berkepentingan;</li>
+                  <li>tanpa alamat, nomor telepon, atau data pribadi yang terlihat di dalam foto.</li>
+                </ul>
+                <p>Foto disimpan di penyimpanan aman milik sekolah dan hanya dapat dilihat oleh Bapak/Ibu, wali kelas, dan admin sekolah. Foto tidak dipublikasikan, data lokasinya dibuang otomatis, dan seluruhnya akan dihapus sekolah setelah rapor semester ini selesai; tidak disimpan permanen.</p>
+                <p class="doa">Semoga Allah memudahkan ikhtiar kita bersama dalam mendidik ananda. Jazakumullah khairan.</p>
+              </div>
+            </aside>
+            <div class="kr-status" id="krStatus"></div>
+            <div id="krIsi"><div class="empty-state"><p class="empty-desc">Memuat…</p></div></div>
             <a class="kr-back" href="beranda.html">← Kembali ke Beranda</a>
           </div>
           </div>
@@ -187,35 +283,50 @@
       cariGerbangBuka, pastikanMasuk, pesanGalatMasuk, muatIsian, simpanIsian,
       unggahFoto, hapusFoto, urlFoto, kebiasaanDariPath,
       MAKS_FOTO_PER_KEBIASAAN, BATAS_CERITA, modeDemo,
-    } from './assets/kegiatan-rumah.js?v=20261207a';
-    import { BANK, OPSI_FREKUENSI } from './assets/kegiatan-rumah-bank.js?v=20261207a';
+    } from './assets/kegiatan-rumah.js?v=20261208a';
+    import { BANK, OPSI_FREKUENSI, OPSI_KETERANGAN } from './assets/kegiatan-rumah-bank.js?v=20261208a';
 
     const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    const JUMLAH_LANGKAH = BANK.length + 1; // 7 kelompok + penutup
+    const IKON = {
+      bangunPagi: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+      beribadah: '<path d="M12 3l2.1 5.2L19.5 9l-4 3.6 1.2 5.4L12 15.3 7.3 18l1.2-5.4-4-3.6 5.4-.8z"/>',
+      olahraga: '<path d="M3 12h4l3-8 4 16 3-8h4"/>',
+      makanSehat: '<path d="M12 8c-2.2-2.2-6.5-1-6.5 4 0 4 3 9 6.5 9s6.5-5 6.5-9c0-5-4.3-6.2-6.5-4z"/><path d="M12 8c0-2 1-3.5 3-4.5"/>',
+      gemarBelajar: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>',
+      bermasyarakat: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 3-6 6.5-6s6.5 2.4 6.5 6"/><circle cx="17.5" cy="9" r="2.5"/><path d="M17 14.2c2.6.3 4.5 2.1 4.5 5"/>',
+      tidurCepat: '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',
+      penutup: '<circle cx="12" cy="12" r="9"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/>',
+    };
+    const svg = (k) => `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IKON[k] || IKON.penutup}</svg>`;
 
-    const st = { siswaId: '', kelas: '', g: null, ada: false, jawaban: {}, foto: [], cerita: '', terkirim: false, sibuk: false };
+    const st = {
+      siswaId: '', kelas: '', g: null, ada: false, jawaban: {}, foto: [], cerita: '',
+      terkirim: false, sibuk: false, langkah: 0, kotor: false, baruKirim: false,
+    };
     const thumbUrl = {};
 
-    function setStatus(html) { $('krStatus').innerHTML = html; }
+    const setStatus = (html) => { $('krStatus').innerHTML = html; };
     function info(teks, judul) {
       $('krIsi').innerHTML = `<div class="empty-state"><div class="empty-title">${esc(judul || '')}</div><p class="empty-desc">${esc(teks)}</p></div>`;
     }
 
     function formNisn(pesan) {
       $('krIsi').innerHTML = `
-        <section class="card-soft hub-panel" style="padding:18px;display:flex;flex-direction:column;gap:12px">
-          <h3 class="hub-panel-title" style="margin:0">Konfirmasi untuk mengisi</h3>
-          <p class="kr-intro">Masukkan NISN ananda sekali lagi agar jawaban tersimpan atas nama ananda.</p>
+        <section class="kr-card"><div class="kr-card-body" style="padding-top:18px;display:flex;flex-direction:column;gap:12px">
+          <h3 style="margin:0;font-size:16px">Konfirmasi untuk mengisi</h3>
+          <p style="margin:0;font-size:13px;color:var(--muted)">Masukkan NISN ananda sekali lagi agar jawaban tersimpan atas nama ananda.</p>
           ${pesan ? `<p class="kr-galat" role="alert">${esc(pesan)}</p>` : ''}
           <form class="kr-nisn" id="formNisn">
             <input id="inpNisn" inputmode="numeric" autocomplete="off" placeholder="NISN ananda" aria-label="NISN ananda">
             <button class="kr-btn" type="submit">Lanjut</button>
           </form>
-        </section>`;
-      $('formNisn').addEventListener('submit', (e) => {
-        e.preventDefault();
-        mulai($('inpNisn').value);
-      });
+        </div></section>`;
+      $('formNisn').addEventListener('submit', (e) => { e.preventDefault(); mulai($('inpNisn').value); });
     }
+
+    const jumlahJawab = (grup) => grup.pertanyaan.filter((p) => st.jawaban[p.id] !== undefined).length;
+    const fotoGrup = (kid) => st.foto.filter((p) => kebiasaanDariPath(p) === kid);
 
     async function muatThumb(path, el) {
       try {
@@ -224,61 +335,148 @@
       } catch (_) {}
     }
 
-    function render() {
-      const dibuka = st.g;
-      const html = BANK.map((grup) => {
-        const fotoGrup = st.foto.filter((p) => kebiasaanDariPath(p) === grup.kebiasaanId);
-        const q = grup.pertanyaan.map((p) => {
-          const v = st.jawaban[p.id];
-          const opsi = OPSI_FREKUENSI.map((lab, i) => `
-            <label><input type="radio" name="${p.id}" value="${i}" ${v === i ? 'checked' : ''}>${esc(lab)}</label>`).join('');
-          return `
-            <div class="kr-q" role="radiogroup" aria-label="${esc(p.teks)}">
-              <div class="kr-q-teks">${esc(p.teks)}</div>
-              <div class="kr-opsi">${opsi}
-                <label class="tt"><input type="radio" name="${p.id}" value="tt" ${v === undefined ? 'checked' : ''}>Tidak tahu</label>
-              </div>
-            </div>`;
-        }).join('');
-        const thumbs = fotoGrup.map((p) => `
-          <div class="kr-thumb"><img alt="Foto kegiatan" data-path="${esc(p)}"><button type="button" data-hapus="${esc(p)}" aria-label="Hapus foto">×</button></div>`).join('');
-        const tambah = fotoGrup.length < MAKS_FOTO_PER_KEBIASAAN
-          ? `<label class="kr-tambah"><input type="file" accept="image/*" data-tambah="${grup.kebiasaanId}">+ Tambah foto</label>` : '';
+    /* ---------- Kerangka + progres ---------- */
+    function kerangka() {
+      $('krIsi').innerHTML = `
+        <div class="kr-layout">
+          <aside class="kr-samping" id="krSamping" aria-label="Daftar langkah"></aside>
+          <div style="display:flex;flex-direction:column;gap:16px;min-width:0">
+            <div class="kr-prog" id="krProg"></div><div id="krKartu"></div><div class="kr-bar" id="krBar"></div>
+          </div>
+        </div>`;
+    }
+
+    function renderProgres() {
+      const nama = st.langkah < BANK.length ? BANK[st.langkah].judul : 'Catatan dan kirim';
+      const segs = Array.from({ length: JUMLAH_LANGKAH }, (_, i) => {
+        let kelas = '';
+        if (i === st.langkah) kelas = 'now';
+        else if (i < BANK.length) {
+          const j = jumlahJawab(BANK[i]);
+          kelas = j === BANK[i].pertanyaan.length ? 'full' : j > 0 ? 'part' : '';
+        }
+        const lab = i < BANK.length ? BANK[i].judul : 'Catatan dan kirim';
+        return `<button type="button" class="${kelas}" data-ke="${i}" aria-label="Langkah ${i + 1}: ${esc(lab)}"${i === st.langkah ? ' aria-current="step"' : ''}></button>`;
+      }).join('');
+      $('krProg').innerHTML = `
+        <div class="kr-prog-label"><span>Langkah <b>${st.langkah + 1}</b> dari ${JUMLAH_LANGKAH}</span><span>${esc(nama)}</span></div>
+        <div class="kr-seg">${segs}</div>`;
+      $('krProg').querySelectorAll('[data-ke]').forEach((b) => b.addEventListener('click', () => pindah(Number(b.dataset.ke))));
+
+      // Daftar langkah di samping (tampil pada layar lebar)
+      const nav = Array.from({ length: JUMLAH_LANGKAH }, (_, i) => {
+        const g = i < BANK.length ? BANK[i] : null;
+        const j = g ? jumlahJawab(g) : 0;
+        const kelas = i === st.langkah ? 'now' : g ? (j === g.pertanyaan.length ? 'full' : j > 0 ? 'part' : '') : '';
+        const tanda = g && j === g.pertanyaan.length && i !== st.langkah ? '✓' : String(i + 1);
+        return `<button type="button" class="kr-nav ${kelas}" data-ke="${i}"${i === st.langkah ? ' aria-current="step"' : ''}>
+          <span class="kr-nav-no">${tanda}</span>
+          <span class="kr-nav-t">${esc(g ? g.judul : 'Catatan dan kirim')}</span>
+          <span class="kr-nav-n">${g ? `${j}/${g.pertanyaan.length}` : ''}</span></button>`;
+      }).join('');
+      $('krSamping').innerHTML = `<div class="kr-samping-judul">Langkah pengisian</div>${nav}`;
+      $('krSamping').querySelectorAll('[data-ke]').forEach((b) => b.addEventListener('click', () => pindah(Number(b.dataset.ke))));
+    }
+
+    function renderBar() {
+      const akhir = st.langkah === JUMLAH_LANGKAH - 1;
+      $('krBar').innerHTML = `
+        <button type="button" class="kr-btn ghost ${st.langkah === 0 ? 'sembunyi' : ''}" id="btnMundur">← Kembali</button>
+        ${akhir
+          ? `<button type="button" class="kr-btn ok" id="btnKirim">${st.terkirim ? 'Perbarui jawaban' : 'Kirim jawaban'}</button>`
+          : `<button type="button" class="kr-btn" id="btnMaju">Lanjut →</button>`}`;
+      $('btnMundur').addEventListener('click', () => pindah(st.langkah - 1));
+      if (akhir) $('btnKirim').addEventListener('click', kirim);
+      else $('btnMaju').addEventListener('click', () => pindah(st.langkah + 1));
+    }
+
+    /* ---------- Kartu langkah ---------- */
+    function renderKartu() {
+      if (st.langkah < BANK.length) renderKelompok(BANK[st.langkah]);
+      else renderPenutup();
+    }
+
+    function renderKelompok(grup) {
+      const q = grup.pertanyaan.map((p, i) => {
+        const v = st.jawaban[p.id];
+        const pilih = OPSI_FREKUENSI.map((lab, k) => `
+          <label class="kr-pilih">
+            <input type="radio" name="${p.id}" value="${k}" ${v === k ? 'checked' : ''}>
+            <span class="tile">
+              <span class="titik" aria-hidden="true">${[0, 1, 2, 3].map((n) => `<i class="${n <= k ? 'on' : ''}"></i>`).join('')}</span>
+              <span class="lab">${esc(lab)}</span>
+              <span class="ket">${esc(OPSI_KETERANGAN[k])}</span>
+            </span>
+          </label>`).join('');
         return `
-          <section class="card-soft hub-panel kr-grup">
-            <h3>${esc(grup.judul)}</h3>
+          <div class="kr-q" role="radiogroup" aria-label="${esc(p.teks)}">
+            <div class="kr-q-teks"><span class="kr-q-no">${i + 1}</span><span>${esc(p.teks)}</span></div>
+            <div class="kr-skala">${pilih}</div>
+            <div class="kr-tt"><label><input type="radio" name="${p.id}" value="tt" ${v === undefined ? 'checked' : ''}>Saya tidak tahu</label></div>
+          </div>`;
+      }).join('');
+      const fotos = fotoGrup(grup.kebiasaanId);
+      const thumbs = fotos.map((p) => `
+        <div class="kr-thumb"><img alt="Foto kegiatan" data-path="${esc(p)}"><button type="button" data-hapus="${esc(p)}" aria-label="Hapus foto">×</button></div>`).join('');
+      const tambah = fotos.length < MAKS_FOTO_PER_KEBIASAAN
+        ? `<label class="kr-tambah"><input type="file" accept="image/*" data-tambah="${grup.kebiasaanId}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 8a2 2 0 0 1 2-2h2l1.5-2h7L17 6h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.5"/></svg>Tambah foto</label>` : '';
+      $('krKartu').innerHTML = `
+        <section class="kr-card">
+          <div class="kr-card-head">
+            <div class="kr-ikon">${svg(grup.kebiasaanId)}</div>
+            <div><h3>${esc(grup.judul)}</h3><small>${jumlahJawab(grup)} dari ${grup.pertanyaan.length} pertanyaan dijawab</small></div>
+          </div>
+          <div class="kr-card-body">
             ${q}
             <div class="kr-foto">
-              <div class="kr-foto-judul">Foto kegiatan (opsional, maksimal ${MAKS_FOTO_PER_KEBIASAAN})</div>
+              <div class="kr-foto-judul">Foto kegiatan <small>(opsional, maksimal ${MAKS_FOTO_PER_KEBIASAAN})</small></div>
+              <p class="kr-foto-pesan">Boleh dilewati. Bila melampirkan, pilih foto yang sopan dan menjaga aurat serta privasi ananda (tanpa wajah orang lain).</p>
               <div class="kr-foto-list">${thumbs}${tambah}</div>
             </div>
-          </section>`;
-      }).join('');
-
-      $('krIsi').innerHTML = `
-        <form id="formIsi" style="display:flex;flex-direction:column;gap:16px" novalidate>
-          ${html}
-          <section class="card-soft hub-panel kr-grup kr-cerita">
-            <h3>Catatan tambahan (opsional)</h3>
-            <textarea id="krCerita" maxlength="${BATAS_CERITA}" placeholder="Hal lain yang ingin Bapak/Ibu sampaikan tentang kebiasaan ananda di rumah">${esc(st.cerita)}</textarea>
-            <div class="kr-hitung"><span id="krHitung">${st.cerita.length}</span>/${BATAS_CERITA}</div>
-          </section>
-          <p class="kr-galat hidden" id="krGalat" role="alert"></p>
-          <div class="kr-aksi">
-            <button class="kr-btn" type="submit" id="btnKirim">${st.terkirim ? 'Perbarui jawaban' : 'Kirim jawaban'}</button>
-            <span class="kr-intro" id="krKet">${st.terkirim ? 'Jawaban sudah terkirim. Masih bisa diperbarui selama isian dibuka wali kelas.' : ''}</span>
+            <p class="kr-galat hidden" id="krGalat" role="alert" style="margin-top:12px"></p>
           </div>
-        </form>`;
-
-      document.querySelectorAll('img[data-path]').forEach((im) => muatThumb(im.dataset.path, im));
-      $('krCerita').addEventListener('input', (e) => { st.cerita = e.target.value; $('krHitung').textContent = String(st.cerita.length); });
-      document.querySelectorAll('#formIsi input[type=radio]').forEach((r) => r.addEventListener('change', () => {
+        </section>`;
+      $('krKartu').querySelectorAll('img[data-path]').forEach((im) => muatThumb(im.dataset.path, im));
+      $('krKartu').querySelectorAll('input[type=radio]').forEach((r) => r.addEventListener('change', () => {
         if (r.value === 'tt') delete st.jawaban[r.name]; else st.jawaban[r.name] = Number(r.value);
+        st.kotor = true;
+        renderProgres();
+        const sub = $('krKartu').querySelector('.kr-card-head small');
+        if (sub) sub.textContent = `${jumlahJawab(grup)} dari ${grup.pertanyaan.length} pertanyaan dijawab`;
       }));
-      document.querySelectorAll('[data-hapus]').forEach((b) => b.addEventListener('click', () => hapusSatu(b.dataset.hapus)));
-      document.querySelectorAll('input[data-tambah]').forEach((inp) => inp.addEventListener('change', () => tambahFoto(inp)));
-      $('formIsi').addEventListener('submit', (e) => { e.preventDefault(); kirim(); });
+      $('krKartu').querySelectorAll('[data-hapus]').forEach((b) => b.addEventListener('click', () => hapusSatu(b.dataset.hapus)));
+      $('krKartu').querySelectorAll('input[data-tambah]').forEach((inp) => inp.addEventListener('change', () => tambahFoto(inp)));
     }
+
+    function renderPenutup() {
+      const ringkas = BANK.map((g, i) => {
+        const j = jumlahJawab(g);
+        const f = fotoGrup(g.kebiasaanId).length;
+        return `<button type="button" data-ke="${i}"><span>${esc(g.judul)}</span><span class="n ${j === g.pertanyaan.length ? 'ok' : ''}">${j}/${g.pertanyaan.length}${f ? ` · ${f} foto` : ''}</span></button>`;
+      }).join('');
+      const total = Object.keys(st.jawaban).length;
+      $('krKartu').innerHTML = `
+        <section class="kr-card">
+          <div class="kr-card-head">
+            <div class="kr-ikon">${svg('penutup')}</div>
+            <div><h3>Hampir selesai</h3><small>${total} dari ${BANK.reduce((n, g) => n + g.pertanyaan.length, 0)} pertanyaan dijawab</small></div>
+          </div>
+          <div class="kr-card-body" style="padding-top:14px">
+            ${st.baruKirim ? '<div class="kr-sukses" role="status">Terima kasih, jawaban sudah tersimpan. Masih bisa diperbarui selama isian dibuka wali kelas.</div>' : ''}
+            <div class="kr-ringkas">${ringkas}</div>
+            <div class="kr-cerita">
+              <label for="krCerita" style="font-size:13px;font-weight:650;color:var(--ink-2)">Catatan tambahan <span style="font-weight:500;color:var(--muted)">(opsional)</span></label>
+              <textarea id="krCerita" maxlength="${BATAS_CERITA}" placeholder="Hal lain yang ingin Bapak/Ibu sampaikan tentang kebiasaan ananda di rumah" style="margin-top:8px">${esc(st.cerita)}</textarea>
+              <div class="kr-hitung"><span id="krHitung">${st.cerita.length}</span>/${BATAS_CERITA}</div>
+            </div>
+            <p class="kr-galat hidden" id="krGalat" role="alert" style="margin-top:12px"></p>
+          </div>
+        </section>`;
+      $('krKartu').querySelectorAll('[data-ke]').forEach((b) => b.addEventListener('click', () => pindah(Number(b.dataset.ke))));
+      $('krCerita').addEventListener('input', (e) => { st.cerita = e.target.value; st.kotor = true; $('krHitung').textContent = String(st.cerita.length); });
+    }
+
+    function renderSemua() { renderProgres(); renderKartu(); renderBar(); }
 
     function galat(teks) {
       const el = $('krGalat');
@@ -287,7 +485,8 @@
       el.classList.toggle('hidden', !teks);
     }
 
-    function ambilCerita() { st.cerita = ($('krCerita')?.value ?? st.cerita); }
+    /* ---------- Simpan ---------- */
+    const ambilCerita = () => { const el = $('krCerita'); if (el) st.cerita = el.value; };
 
     async function simpan(kirimFlag) {
       ambilCerita();
@@ -296,6 +495,7 @@
         jawaban: st.jawaban, cerita: st.cerita, foto: st.foto, ada: st.ada, kirim: kirimFlag,
       });
       st.ada = true;
+      st.kotor = false;
       if (kirimFlag) st.terkirim = true;
     }
 
@@ -303,6 +503,17 @@
       const c = String(e?.code || '');
       if (c.includes('permission-denied')) return 'Isian sedang ditutup wali kelas atau sesi habis. Muat ulang halaman.';
       return 'Belum berhasil menyimpan. Periksa koneksi lalu coba lagi.';
+    }
+
+    async function pindah(ke) {
+      if (ke < 0 || ke >= JUMLAH_LANGKAH || ke === st.langkah) return;
+      ambilCerita();
+      // Simpan draf diam-diam agar tidak hilang bila halaman tertutup; kegagalan tidak menghalangi.
+      if (st.kotor && !st.sibuk) { simpan(false).catch((e) => console.warn('draf belum tersimpan', e)); }
+      st.langkah = ke;
+      st.baruKirim = false;
+      renderSemua();
+      $('krProg').scrollIntoView({ block: 'start', behavior: 'smooth' });
     }
 
     async function kirim() {
@@ -313,8 +524,10 @@
       const btn = $('btnKirim'); btn.disabled = true; btn.textContent = 'Menyimpan…';
       try {
         await simpan(true);
-        render();
-        $('krKet').textContent = 'Terima kasih, jawaban tersimpan. Masih bisa diperbarui selama isian dibuka wali kelas.';
+        st.baruKirim = true;
+        setStatus(statusHtml());
+        renderSemua();
+        $('krProg').scrollIntoView({ block: 'start', behavior: 'smooth' });
       } catch (e) {
         console.error(e);
         galat(pesanSimpan(e));
@@ -327,23 +540,20 @@
       const kid = inp.dataset.tambah;
       if (!file || st.sibuk) return;
       galat('');
-      const pakai = new Set(st.foto.filter((p) => kebiasaanDariPath(p) === kid).map((p) => p.endsWith('_1.jpg') ? 1 : 2));
+      const pakai = new Set(fotoGrup(kid).map((p) => (p.endsWith('_1.jpg') ? 1 : 2)));
       const slot = [1, 2].find((n) => !pakai.has(n));
       if (!slot) return;
       st.sibuk = true;
       inp.closest('.kr-tambah').classList.add('sibuk');
       try {
         const path = await unggahFoto({ siswaId: st.siswaId, kelas: st.kelas, g: st.g, kebiasaanId: kid, slot, file });
-        ambilCerita();
         st.foto = [...st.foto, path];
         thumbUrl[path] = '';
         await simpan(false);
-        const jawaban = { ...st.jawaban }; // pertahankan isian yang sedang diketik
-        render();
-        st.jawaban = jawaban;
+        renderKartu();
       } catch (e) {
         console.error(e);
-        render();
+        renderKartu();
         galat(e && e.message && !e.code ? e.message : pesanSimpan(e));
       } finally { st.sibuk = false; }
     }
@@ -356,12 +566,18 @@
         await hapusFoto(path);
         st.foto = st.foto.filter((p) => p !== path);
         await simpan(false);
-        render();
+        renderKartu();
       } catch (e) {
         console.error(e);
         galat(pesanSimpan(e));
       } finally { st.sibuk = false; }
     }
+
+    /* ---------- Alur ---------- */
+    const statusHtml = () => `
+      <span class="badge badge-ok">Dibuka wali kelas</span>
+      <span>Semester ${esc(st.g.semester)} · ${esc(st.g.tahunAjaran)}</span>
+      ${st.terkirim ? '<span class="badge badge-brand">Sudah terkirim</span>' : ''}`;
 
     async function mulai(nisn) {
       info('Memuat…');
@@ -369,7 +585,6 @@
         const masuk = await pastikanMasuk(st.siswaId, nisn);
         const kelasToken = masuk.kelas || st.kelas;
         if (!modeDemo() && kelasToken !== st.kelas) {
-          // Kelas di data siswa berbeda dari sesi: pakai kelas resmi dari token
           st.kelas = kelasToken;
           st.g = await cariGerbangBuka(st.kelas);
           if (!st.g) { setStatus('<span class="badge badge-neutral">Belum dibuka</span>'); info('Isian belum dibuka oleh wali kelas.', 'Belum tersedia'); return; }
@@ -380,12 +595,10 @@
         st.foto = ada ? ada.foto : [];
         st.cerita = ada ? ada.cerita : '';
         st.terkirim = !!(ada && ada.terkirim);
-        setStatus(
-          `<span class="badge badge-ok">Dibuka wali kelas</span>
-           <span>Semester ${esc(st.g.semester)} · ${esc(st.g.tahunAjaran)}</span>
-           ${st.terkirim ? '<span class="badge badge-brand">Sudah terkirim</span>' : ''}`
-        );
-        render();
+        st.langkah = 0; st.kotor = false; st.baruKirim = false;
+        setStatus(statusHtml());
+        kerangka();
+        renderSemua();
       } catch (e) {
         if (e && e.code === 'perlu-nisn') { formNisn(nisn ? pesanGalatMasuk(e) : ''); return; }
         console.error(e);
@@ -405,8 +618,7 @@
         const list = await loadSiswaByIds([aktifId]);
         if (list[0]) anak = list[0];
       } catch (_) {}
-      const ini = inisial(anak.nama);
-      $('childAv').textContent = ini;
+      $('childAv').textContent = inisial(anak.nama);
       $('profilNama').textContent = anak.nama || '—';
       $('profilMeta').textContent = anak.kelas ? `Kelas ${anak.kelas}` : 'Data siswa';
       applyTkaVisibility(anak.kelas || '');

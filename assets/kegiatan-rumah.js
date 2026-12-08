@@ -10,7 +10,7 @@
  *     Token ini HANYA untuk menulis kuesioner dan foto anaknya sendiri (ANTIREGRESI SDM01Penilaian §Kuesioner.Rumah).
  *  3. muatIsian / simpanIsian / unggahFoto / hapusFoto.
  */
-import { VERSI_BANK, BANK } from './kegiatan-rumah-bank.js?v=20261207a';
+import { VERSI_BANK, BANK } from './kegiatan-rumah-bank.js?v=20261208a';
 
 const SDK = 'https://www.gstatic.com/firebasejs/10.12.2/';
 export const REGION = 'asia-southeast2';
