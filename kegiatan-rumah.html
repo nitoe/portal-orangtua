@@ -278,13 +278,13 @@
 
   <script type="module">
     import { loadSiswaByIds } from './assets/firebase.js?v=20261127d';
-    import { initShell, applyTkaVisibility, inisial, $ } from './assets/shell-nav.js?v=20261210a';
+    import { initShell, applyTkaVisibility, inisial, $ } from './assets/shell-nav.js?v=20261210b';
     import {
       cariGerbangBuka, pastikanMasuk, pesanGalatMasuk, muatIsian, simpanIsian,
       unggahFoto, hapusFoto, urlFoto, kebiasaanDariPath,
       MAKS_FOTO_PER_KEBIASAAN, BATAS_CERITA, modeDemo,
-    } from './assets/kegiatan-rumah.js?v=20261210a';
-    import { BANK, OPSI_FREKUENSI, OPSI_KETERANGAN } from './assets/kegiatan-rumah-bank.js?v=20261210a';
+    } from './assets/kegiatan-rumah.js?v=20261210b';
+    import { BANK, OPSI_FREKUENSI, OPSI_KETERANGAN } from './assets/kegiatan-rumah-bank.js?v=20261210b';
 
     const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     const JUMLAH_LANGKAH = BANK.length + 1; // 7 kelompok + penutup
@@ -419,7 +419,7 @@
       const thumbs = fotos.map((p) => `
         <div class="kr-thumb"><img alt="Foto kegiatan" data-path="${esc(p)}"><button type="button" data-hapus="${esc(p)}" aria-label="Hapus foto">×</button></div>`).join('');
       const tambah = fotos.length < MAKS_FOTO_PER_KEBIASAAN
-        ? `<label class="kr-tambah"><input type="file" accept="image/*" data-tambah="${grup.kebiasaanId}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 8a2 2 0 0 1 2-2h2l1.5-2h7L17 6h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.5"/></svg>Tambah foto</label>` : '';
+        ? `<label class="kr-tambah"><input type="file" accept="image/*,image/jpeg,image/png,image/webp" multiple data-tambah="${grup.kebiasaanId}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 8a2 2 0 0 1 2-2h2l1.5-2h7L17 6h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.5"/></svg>Tambah foto</label>` : '';
       $('krKartu').innerHTML = `
         <section class="kr-card">
           <div class="kr-card-head">
@@ -536,26 +536,45 @@
     }
 
     async function tambahFoto(inp) {
-      const file = inp.files && inp.files[0];
+      const files = inp.files ? Array.from(inp.files) : [];
       const kid = inp.dataset.tambah;
-      if (!file || st.sibuk) return;
+      if (!files.length || st.sibuk) return;
       galat('');
-      const pakai = new Set(fotoGrup(kid).map((p) => (p.endsWith('_1.jpg') ? 1 : 2)));
-      const slot = [1, 2].find((n) => !pakai.has(n));
-      if (!slot) return;
       st.sibuk = true;
-      inp.closest('.kr-tambah').classList.add('sibuk');
+      const lab = inp.closest('.kr-tambah');
+      if (lab) lab.classList.add('sibuk');
+      let masuk = 0;
+      const pesanGagal = [];
       try {
-        const path = await unggahFoto({ siswaId: st.siswaId, kelas: st.kelas, g: st.g, kebiasaanId: kid, slot, file });
-        st.foto = [...st.foto, path];
-        thumbUrl[path] = '';
-        await simpan(false);
+        for (const file of files) {
+          const pakai = new Set(fotoGrup(kid).map((p) => (p.endsWith('_1.jpg') ? 1 : p.endsWith('_2.jpg') ? 2 : 0)));
+          const slot = [1, 2].find((n) => !pakai.has(n));
+          if (!slot) {
+            if (masuk === 0) pesanGagal.push(`Maksimal ${MAKS_FOTO_PER_KEBIASAAN} foto per kebiasaan. Hapus foto lama dulu.`);
+            break;
+          }
+          try {
+            const path = await unggahFoto({ siswaId: st.siswaId, kelas: st.kelas, g: st.g, kebiasaanId: kid, slot, file });
+            st.foto = [...st.foto, path];
+            thumbUrl[path] = '';
+            masuk += 1;
+          } catch (e) {
+            console.error(e);
+            const msg = e && e.message && !e.code ? e.message : pesanSimpan(e);
+            pesanGagal.push(msg);
+          }
+        }
+        if (masuk > 0) await simpan(false);
         renderKartu();
+        if (pesanGagal.length) galat(pesanGagal[0] + (pesanGagal.length > 1 ? ` (+${pesanGagal.length - 1} lainnya)` : ''));
       } catch (e) {
         console.error(e);
         renderKartu();
         galat(e && e.message && !e.code ? e.message : pesanSimpan(e));
-      } finally { st.sibuk = false; }
+      } finally {
+        st.sibuk = false;
+        try { inp.value = ''; } catch (_) {}
+      }
     }
 
     async function hapusSatu(path) {

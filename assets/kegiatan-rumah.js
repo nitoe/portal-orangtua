@@ -10,7 +10,7 @@
  *     Token ini HANYA untuk menulis kuesioner dan foto anaknya sendiri (ANTIREGRESI SDM01Penilaian §Kuesioner.Rumah).
  *  3. muatIsian / simpanIsian / unggahFoto / hapusFoto.
  */
-import { VERSI_BANK, BANK } from './kegiatan-rumah-bank.js?v=20261210a';
+import { VERSI_BANK, BANK } from './kegiatan-rumah-bank.js?v=20261210b';
 
 const SDK = 'https://www.gstatic.com/firebasejs/10.12.2/';
 export const REGION = 'asia-southeast2';
@@ -201,36 +201,118 @@ export async function simpanIsian({ siswaId, kelas, g, jawaban, cerita, foto, ad
 
 /* ------------------------------------------------------------------ Foto */
 
-/** Perkecil + ubah ke JPEG lewat canvas (metadata EXIF/lokasi otomatis hilang). */
-export async function mampatkanFoto(file) {
-  if (!file || !/^image\//.test(file.type)) throw new Error('Berkas bukan gambar.');
-  let bmp;
+/** Nama berkas terlihat seperti gambar (fallback bila MIME kosong — umum di Android). */
+function namaSepertiGambar(name) {
+  return /\.(jpe?g|png|gif|webp|bmp|heic|heif)$/i.test(String(name || ''));
+}
+
+/**
+ * Android kadang memberi type kosong / application/octet-stream saat pilih dari galeri.
+ * Jangan menolak hanya karena MIME kosong bila ekstensi terlihat gambar.
+ */
+export function bolehSebagaiGambar(file) {
+  if (!file) return false;
+  const t = String(file.type || '').toLowerCase();
+  if (/^image\//.test(t)) return true;
+  if (!t || t === 'application/octet-stream') return namaSepertiGambar(file.name);
+  return false;
+}
+
+function isHeic(file) {
+  const t = String(file && file.type || '').toLowerCase();
+  const n = String(file && file.name || '').toLowerCase();
+  return t.includes('heic') || t.includes('heif') || n.endsWith('.heic') || n.endsWith('.heif');
+}
+
+/** Muat file sebagai sumber gambar (ImageBitmap atau HTMLImageElement). Beberapa jalur untuk Android. */
+async function muatSebagaiGambar(file) {
+  // 1) createImageBitmap + orientasi EXIF (Chrome desktop / Android modern)
+  if (typeof createImageBitmap === 'function') {
+    try {
+      return await createImageBitmap(file, { imageOrientation: 'from-image' });
+    } catch (_) { /* lanjut */ }
+    try {
+      return await createImageBitmap(file);
+    } catch (_) { /* lanjut */ }
+  }
+  // 2) Image + object URL (pola LMS buktiProyekStem / kompresFotoBukti)
   try {
-    bmp = await createImageBitmap(file, { imageOrientation: 'from-image' });
-  } catch (_) {
-    bmp = await new Promise((ok, gagal) => {
+    return await new Promise((ok, gagal) => {
       const url = URL.createObjectURL(file);
       const img = new Image();
       img.onload = () => { URL.revokeObjectURL(url); ok(img); };
-      img.onerror = () => { URL.revokeObjectURL(url); gagal(new Error('Gambar tidak dapat dibaca.')); };
+      img.onerror = () => { URL.revokeObjectURL(url); gagal(new Error('obj-url')); };
       img.src = url;
     });
+  } catch (_) { /* lanjut */ }
+  // 3) FileReader → data URL (beberapa WebView Android lebih stabil)
+  return new Promise((ok, gagal) => {
+    const reader = new FileReader();
+    reader.onerror = () => gagal(new Error('Gambar tidak dapat dibaca. Coba foto lain atau ubah ke JPG di galeri.'));
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => ok(img);
+      img.onerror = () => gagal(new Error(
+        isHeic(file)
+          ? 'Format HEIC/HEIF tidak didukung peramban ini. Di galeri, simpan/kirim sebagai JPG lalu unggah lagi.'
+          : 'Gambar tidak dapat dibaca. Coba foto lain (JPG atau PNG).'
+      ));
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+/**
+ * Perkecil + ubah ke JPEG lewat canvas (metadata EXIF/lokasi otomatis hilang).
+ * Dirancang agar tangguh di Android (MIME kosong, beberapa jalur decode).
+ */
+export async function mampatkanFoto(file) {
+  if (!bolehSebagaiGambar(file)) {
+    throw new Error('Pilih berkas gambar (JPG, PNG, atau WEBP).');
   }
-  const w0 = bmp.width, h0 = bmp.height;
-  const skala = Math.min(1, SISI_MAKS / Math.max(w0, h0));
-  const canvas = document.createElement('canvas');
-  canvas.width = Math.max(1, Math.round(w0 * skala));
-  canvas.height = Math.max(1, Math.round(h0 * skala));
-  const ctx = canvas.getContext('2d');
-  ctx.fillStyle = '#fff';
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
-  ctx.drawImage(bmp, 0, 0, canvas.width, canvas.height);
-  if (bmp.close) bmp.close();
-  for (const mutu of [0.82, 0.7, 0.58, 0.45]) {
-    const blob = await new Promise((ok) => canvas.toBlob(ok, 'image/jpeg', mutu));
-    if (blob && blob.size <= MAKS_BYTE_FOTO) return blob;
+  let bmp;
+  try {
+    bmp = await muatSebagaiGambar(file);
+  } catch (e) {
+    if (e && e.message && e.message !== 'obj-url') throw e;
+    throw new Error(
+      isHeic(file)
+        ? 'Format HEIC/HEIF tidak didukung peramban ini. Di galeri, simpan/kirim sebagai JPG lalu unggah lagi.'
+        : 'Gambar tidak dapat dibaca. Coba foto lain (JPG atau PNG) dari galeri.'
+    );
   }
-  throw new Error('Foto terlalu besar. Coba foto lain.');
+  const w0 = bmp.width || bmp.naturalWidth || 0;
+  const h0 = bmp.height || bmp.naturalHeight || 0;
+  if (!w0 || !h0) {
+    if (bmp.close) try { bmp.close(); } catch (_) {}
+    throw new Error('Gambar tidak dapat dibaca (ukuran 0). Coba foto lain.');
+  }
+  let sisi = SISI_MAKS;
+  for (let putaran = 0; putaran < 5; putaran++) {
+    const skala = Math.min(1, sisi / Math.max(w0, h0));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(w0 * skala));
+    canvas.height = Math.max(1, Math.round(h0 * skala));
+    const ctx = canvas.getContext('2d');
+    if (!ctx) {
+      if (bmp.close) try { bmp.close(); } catch (_) {}
+      throw new Error('Peramban tidak mendukung pemrosesan gambar.');
+    }
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(bmp, 0, 0, canvas.width, canvas.height);
+    for (const mutu of [0.82, 0.7, 0.58, 0.45]) {
+      const blob = await new Promise((ok) => canvas.toBlob(ok, 'image/jpeg', mutu));
+      if (blob && blob.size <= MAKS_BYTE_FOTO) {
+        if (bmp.close) try { bmp.close(); } catch (_) {}
+        return blob;
+      }
+    }
+    sisi = Math.round(sisi * 0.8);
+  }
+  if (bmp.close) try { bmp.close(); } catch (_) {}
+  throw new Error('Foto terlalu besar. Coba foto lain atau potong dulu di galeri.');
 }
 
 async function storageTools() {

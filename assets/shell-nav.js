@@ -46,7 +46,7 @@ export function applyTkaVisibility(kelas) {
 export function applyKegiatanRumahVisibility(kelas) {
   const k = String(kelas || '').trim();
   if (!k) return;
-  import('./kegiatan-rumah.js?v=20261210a')
+  import('./kegiatan-rumah.js?v=20261210b')
     .then((m) => m.cariGerbangBuka(k))
     .then((g) => {
       if (!g) return;

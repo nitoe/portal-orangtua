@@ -1,5 +1,14 @@
 # Changelog — Portal Orang Tua
 
+## 2026-12-10b — Kegiatan di Rumah: perbarui jawaban tetap terbuka + unggah foto Android
+
+- **Pembaruan jawaban tetap diizinkan:** setelah «Sudah terkirim», orang tua tetap bisa mengubah pilihan, catatan, menambah/menghapus foto, lalu menekan «Perbarui jawaban». Tidak ada penguncian isian selama gerbang wali kelas masih terbuka (sesuai rules `dikirimAt` + `updateDoc` field terbatas).
+- **Unggah foto Android — «Gambar tidak dapat dibaca»:** penyebab umum MIME kosong/`application/octet-stream` dari galeri Android dan jalur `createImageBitmap` yang gagal di sebagian perangkat. `mampatkanFoto` kini (1) menerima MIME kosong bila ekstensi terlihat gambar, (2) mencoba beberapa jalur decode (`createImageBitmap` ± orientasi → `Image`+object URL seperti LMS `kompresFotoBukti` → `FileReader`), (3) pesan jelas untuk HEIC/HEIF.
+- **Pilih beberapa foto sekaligus:** `<input type="file" multiple accept="image/*…">`; `tambahFoto` mengunggah berurutan sampai slot per kebiasaan penuh (maks 2), menyimpan sekali di akhir, mengosongkan input setelah selesai — pola sama dengan unggah multi di LMS (Proyek STEM).
+- **File:** `assets/kegiatan-rumah.js` (`?v=20261210b`), `kegiatan-rumah.html`, `assets/shell-nav.js` (cache import), halaman shell (cache-bust), `CHANGELOG.md`, `ANTIREGRESI.md`. Tidak ada perubahan rules.
+
+---
+
 ## 2026-12-10 — Kegiatan di Rumah: menu tetap di semua halaman + status kartu
 
 - **Masalah 1 — menu hilang:** tautan sidebar «Kegiatan di Rumah» (`#navKegiatanRumah`) hanya ada di `beranda.html` dan `kegiatan-rumah.html`. Navigasi ke STS / Riwayat / TKA / dll. menghilangkan menu; muncul lagi hanya setelah kembali ke Beranda.
