@@ -1,5 +1,17 @@
 # Changelog — Portal Orang Tua
 
+## 2026-12-10 — Kegiatan di Rumah: menu tetap di semua halaman + status kartu
+
+- **Masalah 1 — menu hilang:** tautan sidebar «Kegiatan di Rumah» (`#navKegiatanRumah`) hanya ada di `beranda.html` dan `kegiatan-rumah.html`. Navigasi ke STS / Riwayat / TKA / dll. menghilangkan menu; muncul lagi hanya setelah kembali ke Beranda.
+- **Perbaikan 1:** elemen `#navKegiatanRumah` (awal `hidden`) ditambahkan ke semua halaman shell. Logika tampil dipusatkan di `applyKegiatanRumahVisibility(kelas)` pada `assets/shell-nav.js`, dipanggil dari `initShell()` (pola sama seperti TKA).
+- **Masalah 2 — kartu selalu «Perlu diisi»:** badge di kartu Beranda di-hardcode. Dokumen `kuesioner_rumah` hanya bisa di-`get` dengan token `ortuPortal` (rules), jadi Beranda (sesi NISN/guest) tidak bisa membaca `dikirimAt`.
+- **Perbaikan 2:** petunjuk lokal `localStorage` (`po_kr_terkirim_{siswaId}_{taSlug}_{semester}`) ditulis saat `simpanIsian(..., kirim=true)` dan saat `muatIsian` menemukan `dikirimAt`. Beranda membaca petunjuk itu untuk mengganti badge menjadi «Sudah terkirim» + deskripsi «Jawaban sudah dikirim · masih bisa diperbarui». Petunjuk bersifat bantuan UX di perangkat yang sama; sumber kebenaran tetap Firestore.
+- **Masalah 3 — terasa «isi ulang»:** setelah pernah mengirim, halaman membuka langkah pertama lagi.
+- **Perbaikan 3:** bila `terkirim`, langkah awal = penutup (ringkasan + tombol «Perbarui jawaban»), badge status tetap menampilkan «Sudah terkirim».
+- **File:** `assets/shell-nav.js` (`?v=20261210a`), `assets/kegiatan-rumah.js` (`?v=20261210a`), `assets/kegiatan-rumah-bank.js` (cache-bust saja), `beranda.html`, `kegiatan-rumah.html`, `capaian.html`, `lima-besar.html`, `rapor-sts.html`, `riwayat-tugas.html`, `riwayat-kuis.html`, `tryout-tka.html`, `CHANGELOG.md`, `ANTIREGRESI.md`. Tidak ada perubahan `firestore.rules`.
+
+---
+
 ## 2026-12-08b — Perbaikan tampilan jendela login
 
 - **Masalah:** di `index.html` kontrol form (pilihan kelas/nama, kolom NISN, tombol mata, tombol «Masuk», teks petunjuk, pesan galat) tampil polos bawaan browser: label sebaris, tanpa bingkai, tombol abu-abu. Penyebabnya `assets/style.css` tidak memuat aturan dasar `.field` / `.btn`, sedangkan `index.html` hanya menimpa ukurannya (rem) di dalam `.panel-card`.

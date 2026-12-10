@@ -490,7 +490,7 @@
       applyTkaVisibility,
       inisial,
       $,
-    } from './assets/shell-nav.js?v=20261127d';
+    } from './assets/shell-nav.js?v=20261210a';
     import {
       loadSiswaByIds,
       loadRaporStsResmi,
@@ -558,13 +558,27 @@
 
       applyTkaVisibility(anak.kelas || '');
 
-      // Kuesioner «Kegiatan di Rumah»: kartu/menu baru muncul bila wali kelas sudah membuka isian.
-      // Gagal diam-diam (tidak boleh mengganggu beranda). Modul ini tidak mengimpor firebase.js (§32).
-      import('./assets/kegiatan-rumah.js?v=20261208a')
-        .then((m) => m.cariGerbangBuka(anak.kelas))
-        .then((g) => {
+      // Kuesioner «Kegiatan di Rumah»: kartu/menu muncul bila gerbang kelas dibuka.
+      // Status kartu memakai petunjuk lokal (rules kuesioner_rumah butuh auth ortuPortal — §35).
+      // Menu sidebar juga di-wire lewat applyKegiatanRumahVisibility di initShell; di sini hub + status.
+      import('./assets/kegiatan-rumah.js?v=20261210a')
+        .then(async (m) => {
+          const g = await m.cariGerbangBuka(anak.kelas);
           if (!g) return;
-          ['hubKegiatanRumah', 'navKegiatanRumah'].forEach((id) => $(id)?.classList.remove('hidden'));
+          const hub = $('hubKegiatanRumah');
+          const nav = $('navKegiatanRumah');
+          if (hub) hub.classList.remove('hidden');
+          if (nav) nav.classList.remove('hidden');
+          const sudah = m.bacaTerkirimLokal(aktifId, g);
+          if (hub && sudah) {
+            const badge = hub.querySelector('.badge');
+            if (badge) {
+              badge.textContent = 'Sudah terkirim';
+              badge.className = 'badge badge-ok';
+            }
+            const desc = hub.querySelector('.feature-desc');
+            if (desc) desc.textContent = 'Jawaban sudah dikirim · masih bisa diperbarui';
+          }
         })
         .catch(() => {});
 

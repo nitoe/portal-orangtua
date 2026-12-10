@@ -278,13 +278,13 @@
 
   <script type="module">
     import { loadSiswaByIds } from './assets/firebase.js?v=20261127d';
-    import { initShell, applyTkaVisibility, inisial, $ } from './assets/shell-nav.js?v=20261127d';
+    import { initShell, applyTkaVisibility, inisial, $ } from './assets/shell-nav.js?v=20261210a';
     import {
       cariGerbangBuka, pastikanMasuk, pesanGalatMasuk, muatIsian, simpanIsian,
       unggahFoto, hapusFoto, urlFoto, kebiasaanDariPath,
       MAKS_FOTO_PER_KEBIASAAN, BATAS_CERITA, modeDemo,
-    } from './assets/kegiatan-rumah.js?v=20261208a';
-    import { BANK, OPSI_FREKUENSI, OPSI_KETERANGAN } from './assets/kegiatan-rumah-bank.js?v=20261208a';
+    } from './assets/kegiatan-rumah.js?v=20261210a';
+    import { BANK, OPSI_FREKUENSI, OPSI_KETERANGAN } from './assets/kegiatan-rumah-bank.js?v=20261210a';
 
     const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     const JUMLAH_LANGKAH = BANK.length + 1; // 7 kelompok + penutup
@@ -595,7 +595,9 @@
         st.foto = ada ? ada.foto : [];
         st.cerita = ada ? ada.cerita : '';
         st.terkirim = !!(ada && ada.terkirim);
-        st.langkah = 0; st.kotor = false; st.baruKirim = false;
+        // Jika sudah pernah dikirim, buka langsung langkah penutup (ringkasan) agar tidak terasa «isi ulang dari awal».
+        st.langkah = st.terkirim ? (JUMLAH_LANGKAH - 1) : 0;
+        st.kotor = false; st.baruKirim = false;
         setStatus(statusHtml());
         kerangka();
         renderSemua();

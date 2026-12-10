@@ -158,7 +158,11 @@
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 8v4l3 3"/><circle cx="12" cy="12" r="9"/></svg>
             Riwayat Belajar
           </a>
-          <a class="side-link hidden" href="tryout-tka.html" id="navTryOutTka">
+                    <a class="side-link hidden" href="kegiatan-rumah.html" id="navKegiatanRumah">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-9.5z"/><path d="M9 21v-6h6v6"/></svg>
+            Kegiatan di Rumah
+          </a>
+<a class="side-link hidden" href="tryout-tka.html" id="navTryOutTka">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19V5M4 19h16M8 17V9M12 17v-5M16 17V7" stroke-linecap="round"/></svg>
             Try Out TKA
           </a>
@@ -234,7 +238,7 @@
       loadSiswaByIds,
       loadRaporStsResmi,
     } from './assets/firebase.js?v=20261127d';
-    import { initShell, applyTkaVisibility, inisial, $ } from './assets/shell-nav.js?v=20261127d';
+    import { initShell, applyTkaVisibility, inisial, $ } from './assets/shell-nav.js?v=20261210a';
     import { dokumenRaporSts, cetakRaporSts } from './assets/rapor-resmi.js?v=20261029q';
     $('tanggalHari').textContent = new Intl.DateTimeFormat('id-ID', {
       weekday: 'long', day: 'numeric', month: 'long', year: 'numeric',

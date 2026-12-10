@@ -1,9 +1,9 @@
 /**
  * Shell navigasi bersama — Portal Orang Tua
- * Satu sumber kebenaran untuk TKA visibility, tanggal, logout, inisial.
+ * Satu sumber kebenaran untuk TKA / Kegiatan di Rumah visibility, tanggal, logout, inisial.
  * Jangan duplikasi logika ini di halaman individual.
  */
-import { currentSession, logout } from './firebase.js?v=20261127d';
+import { currentSession, logout } from './firebase.js?v=20261129a';
 
 const $ = (id) => document.getElementById(id);
 
@@ -38,13 +38,31 @@ export function applyTkaVisibility(kelas) {
   if (/^6[AB]$/i.test(String(kelas || ''))) showTkaMenu();
 }
 
+/**
+ * Tampilkan menu sidebar «Kegiatan di Rumah» bila wali kelas sudah membuka gerbang.
+ * Semua halaman shell wajib punya <a id="navKegiatanRumah" class="… hidden">.
+ * Gagal diam-diam (jangan ganggu halaman). Modul kegiatan-rumah tidak mengimpor firebase.js (§32, §35).
+ */
+export function applyKegiatanRumahVisibility(kelas) {
+  const k = String(kelas || '').trim();
+  if (!k) return;
+  import('./kegiatan-rumah.js?v=20261210a')
+    .then((m) => m.cariGerbangBuka(k))
+    .then((g) => {
+      if (!g) return;
+      const nav = $('navKegiatanRumah');
+      if (nav) nav.classList.remove('hidden');
+    })
+    .catch(() => {});
+}
+
 export async function doLogout() {
   await logout();
   location.href = 'index.html';
 }
 
 /**
- * Wire tombol logout + tanggal + TKA dari session (sinkron, anti-FOUC).
+ * Wire tombol logout + tanggal + TKA + Kegiatan di Rumah dari session (sinkron, anti-FOUC).
  * @returns {object|null} session ortu atau null (sudah redirect)
  */
 export function initShell() {
@@ -58,6 +76,8 @@ export function initShell() {
   if (sideNama) sideNama.textContent = s.nama || 'Orang tua';
   // TKA: cek session dulu agar tidak kedip
   applyTkaVisibility(s.siswaKelas);
+  // Kegiatan di Rumah: tampil di SEMUA halaman shell bila gerbang kelas dibuka (bukan hanya beranda)
+  applyKegiatanRumahVisibility(s.siswaKelas);
 
   const side = $('btnLogoutSide');
   const top = $('btnLogoutTop');

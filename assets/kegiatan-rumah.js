@@ -10,7 +10,7 @@
  *     Token ini HANYA untuk menulis kuesioner dan foto anaknya sendiri (ANTIREGRESI SDM01Penilaian §Kuesioner.Rumah).
  *  3. muatIsian / simpanIsian / unggahFoto / hapusFoto.
  */
-import { VERSI_BANK, BANK } from './kegiatan-rumah-bank.js?v=20261208a';
+import { VERSI_BANK, BANK } from './kegiatan-rumah-bank.js?v=20261210a';
 
 const SDK = 'https://www.gstatic.com/firebasejs/10.12.2/';
 export const REGION = 'asia-southeast2';
@@ -21,8 +21,18 @@ const MAKS_BYTE_FOTO = 1400 * 1024; // < 1,5 MB (batas storage.rules)
 const SISI_MAKS = 1280;
 
 const KUNCI_DEMO = 'po_demo_kegiatan_rumah';
+/** Petunjuk lokal: status «sudah terkirim» untuk kartu Beranda (rules kuesioner_rumah butuh auth ortuPortal). */
+const AWALAN_TERKIRIM = 'po_kr_terkirim_';
 
 export const slugTa = (ta) => String(ta || '').replace(/\//g, '-');
+export const kunciTerkirimLokal = (siswaId, g) =>
+  `${AWALAN_TERKIRIM}${siswaId}_${slugTa(g && g.tahunAjaran)}_${(g && g.semester) || ''}`;
+export function catatTerkirimLokal(siswaId, g) {
+  try { localStorage.setItem(kunciTerkirimLokal(siswaId, g), '1'); } catch (_) {}
+}
+export function bacaTerkirimLokal(siswaId, g) {
+  try { return localStorage.getItem(kunciTerkirimLokal(siswaId, g)) === '1'; } catch (_) { return false; }
+}
 export const idDokumen = (siswaId, g) => `${siswaId}_${slugTa(g.tahunAjaran)}_${g.semester}`;
 export const awalanFoto = (kelas, siswaId, g) =>
   `kuesioner_rumah/${slugTa(g.tahunAjaran)}/${g.semester}/${kelas}/${siswaId}/`;
@@ -126,20 +136,24 @@ export async function muatIsian(siswaId, g) {
   if (!f) {
     try {
       const all = JSON.parse(localStorage.getItem(KUNCI_DEMO) || '{}');
-      return all[idDokumen(siswaId, g)] || null;
+      const row = all[idDokumen(siswaId, g)] || null;
+      if (row && row.terkirim) catatTerkirimLokal(siswaId, g);
+      return row;
     } catch (_) { return null; }
   }
   const { db, fsMod } = f;
   const snap = await fsMod.getDoc(fsMod.doc(db, 'kuesioner_rumah', idDokumen(siswaId, g)));
   if (!snap.exists()) return null;
   const d = snap.data();
-  return {
+  const out = {
     jawaban: bersihJawaban(d.jawaban),
     foto: Array.isArray(d.foto) ? d.foto.filter((x) => typeof x === 'string') : [],
     cerita: String(d.cerita || '').slice(0, BATAS_CERITA),
     terkirim: !!d.dikirimAt,
     ditinjau: !!d.ditinjauAt,
   };
+  if (out.terkirim) catatTerkirimLokal(siswaId, g);
+  return out;
 }
 
 /**
@@ -155,8 +169,10 @@ export async function simpanIsian({ siswaId, kelas, g, jawaban, cerita, foto, ad
   if (!f) {
     const all = JSON.parse(localStorage.getItem(KUNCI_DEMO) || '{}');
     const lama = all[idDokumen(siswaId, g)] || {};
-    all[idDokumen(siswaId, g)] = { jawaban: j, cerita: teks, foto, terkirim: kirim || !!lama.terkirim, ditinjau: false };
+    const terkirim = kirim || !!lama.terkirim;
+    all[idDokumen(siswaId, g)] = { jawaban: j, cerita: teks, foto, terkirim, ditinjau: false };
     localStorage.setItem(KUNCI_DEMO, JSON.stringify(all));
+    if (terkirim) catatTerkirimLokal(siswaId, g);
     return;
   }
   const { db, fsMod } = f;
@@ -180,6 +196,7 @@ export async function simpanIsian({ siswaId, kelas, g, jawaban, cerita, foto, ad
       ...ubah,
     });
   }
+  if (kirim) catatTerkirimLokal(siswaId, g);
 }
 
 /* ------------------------------------------------------------------ Foto */
