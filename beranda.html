@@ -490,7 +490,7 @@
       applyTkaVisibility,
       inisial,
       $,
-    } from './assets/shell-nav.js?v=20261210b';
+    } from './assets/shell-nav.js?v=20261210c';
     import {
       loadSiswaByIds,
       loadRaporStsResmi,
@@ -561,7 +561,7 @@
       // Kuesioner «Kegiatan di Rumah»: kartu/menu muncul bila gerbang kelas dibuka.
       // Status kartu memakai petunjuk lokal (rules kuesioner_rumah butuh auth ortuPortal — §35).
       // Menu sidebar juga di-wire lewat applyKegiatanRumahVisibility di initShell; di sini hub + status.
-      import('./assets/kegiatan-rumah.js?v=20261210b')
+      import('./assets/kegiatan-rumah.js?v=20261210c')
         .then(async (m) => {
           const g = await m.cariGerbangBuka(anak.kelas);
           if (!g) return;

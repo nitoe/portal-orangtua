@@ -1,5 +1,14 @@
 # Changelog — Portal Orang Tua
 
+## 2026-12-10c — Kegiatan di Rumah: konversi HEIC/HEIF otomatis saat unggah
+
+- **Gejala:** di Android (dan iPhone), foto kamera berformat HEIC/HEIF memunculkan «Format HEIC/HEIF tidak didukung peramban ini» karena Chrome/WebView tidak bisa `drawImage` HEIC.
+- **Perbaikan:** sebelum kompres, berkas HEIC/HEIF dikonversi ke JPEG di browser lewat **heic2any** (dimuat sekali dari CDN jsDelivr). Bila MIME kosong tapi decode gagal, konversi HEIC dicoba sebagai fallback. Kompresi JPEG tetap lewat canvas (beberapa jalur decode + fallback `toDataURL` bila `toBlob` tidak ada).
+- **Syarat:** koneksi internet saat **pertama kali** mengunggah foto HEIC (skrip konverter dimuat sekali, lalu ter-cache). JPG/PNG tidak membutuhkan konverter.
+- **File:** `assets/kegiatan-rumah.js` (`?v=20261210c`), `kegiatan-rumah.html` (teks bantu + cache), halaman shell (cache-bust), `CHANGELOG.md`, `ANTIREGRESI.md`. Tidak ada perubahan rules.
+
+---
+
 ## 2026-12-10b — Kegiatan di Rumah: perbarui jawaban tetap terbuka + unggah foto Android
 
 - **Pembaruan jawaban tetap diizinkan:** setelah «Sudah terkirim», orang tua tetap bisa mengubah pilihan, catatan, menambah/menghapus foto, lalu menekan «Perbarui jawaban». Tidak ada penguncian isian selama gerbang wali kelas masih terbuka (sesuai rules `dikirimAt` + `updateDoc` field terbatas).

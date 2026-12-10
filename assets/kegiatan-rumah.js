@@ -10,7 +10,7 @@
  *     Token ini HANYA untuk menulis kuesioner dan foto anaknya sendiri (ANTIREGRESI SDM01Penilaian §Kuesioner.Rumah).
  *  3. muatIsian / simpanIsian / unggahFoto / hapusFoto.
  */
-import { VERSI_BANK, BANK } from './kegiatan-rumah-bank.js?v=20261210b';
+import { VERSI_BANK, BANK } from './kegiatan-rumah-bank.js?v=20261210c';
 
 const SDK = 'https://www.gstatic.com/firebasejs/10.12.2/';
 export const REGION = 'asia-southeast2';
@@ -201,6 +201,9 @@ export async function simpanIsian({ siswaId, kelas, g, jawaban, cerita, foto, ad
 
 /* ------------------------------------------------------------------ Foto */
 
+const HEIC2ANY_SRC = 'https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js';
+let _heic2anyPromise = null;
+
 /** Nama berkas terlihat seperti gambar (fallback bila MIME kosong — umum di Android). */
 function namaSepertiGambar(name) {
   return /\.(jpe?g|png|gif|webp|bmp|heic|heif)$/i.test(String(name || ''));
@@ -222,6 +225,39 @@ function isHeic(file) {
   const t = String(file && file.type || '').toLowerCase();
   const n = String(file && file.name || '').toLowerCase();
   return t.includes('heic') || t.includes('heif') || n.endsWith('.heic') || n.endsWith('.heif');
+}
+
+/** Muat heic2any sekali (UMD dari CDN) untuk konversi HEIC/HEIF → JPEG di browser. */
+function muatHeic2Any() {
+  if (typeof window !== 'undefined' && window.heic2any) return Promise.resolve(window.heic2any);
+  if (_heic2anyPromise) return _heic2anyPromise;
+  _heic2anyPromise = new Promise((ok, gagal) => {
+    const s = document.createElement('script');
+    s.src = HEIC2ANY_SRC;
+    s.async = true;
+    s.onload = () => {
+      if (window.heic2any) ok(window.heic2any);
+      else gagal(new Error('Konverter HEIC tidak tersedia.'));
+    };
+    s.onerror = () => {
+      _heic2anyPromise = null;
+      gagal(new Error('Gagal memuat konverter HEIC. Periksa koneksi internet lalu coba lagi.'));
+    };
+    document.head.appendChild(s);
+  });
+  return _heic2anyPromise;
+}
+
+/**
+ * Ubah HEIC/HEIF menjadi Blob JPEG. Banyak HP Android/iPhone menyimpan foto kamera sebagai HEIC;
+ * Chrome/Android WebView sering tidak bisa menampilkannya di <img>/canvas tanpa konversi ini.
+ */
+async function heicKeJpegBlob(file) {
+  const heic2any = await muatHeic2Any();
+  const hasil = await heic2any({ blob: file, toType: 'image/jpeg', quality: 0.9 });
+  const blob = Array.isArray(hasil) ? hasil[0] : hasil;
+  if (!blob || !blob.size) throw new Error('Konversi HEIC menghasilkan berkas kosong.');
+  return blob;
 }
 
 /** Muat file sebagai sumber gambar (ImageBitmap atau HTMLImageElement). Beberapa jalur untuk Android. */
@@ -248,40 +284,18 @@ async function muatSebagaiGambar(file) {
   // 3) FileReader → data URL (beberapa WebView Android lebih stabil)
   return new Promise((ok, gagal) => {
     const reader = new FileReader();
-    reader.onerror = () => gagal(new Error('Gambar tidak dapat dibaca. Coba foto lain atau ubah ke JPG di galeri.'));
+    reader.onerror = () => gagal(new Error('read-fail'));
     reader.onload = () => {
       const img = new Image();
       img.onload = () => ok(img);
-      img.onerror = () => gagal(new Error(
-        isHeic(file)
-          ? 'Format HEIC/HEIF tidak didukung peramban ini. Di galeri, simpan/kirim sebagai JPG lalu unggah lagi.'
-          : 'Gambar tidak dapat dibaca. Coba foto lain (JPG atau PNG).'
-      ));
+      img.onerror = () => gagal(new Error('decode-fail'));
       img.src = reader.result;
     };
     reader.readAsDataURL(file);
   });
 }
 
-/**
- * Perkecil + ubah ke JPEG lewat canvas (metadata EXIF/lokasi otomatis hilang).
- * Dirancang agar tangguh di Android (MIME kosong, beberapa jalur decode).
- */
-export async function mampatkanFoto(file) {
-  if (!bolehSebagaiGambar(file)) {
-    throw new Error('Pilih berkas gambar (JPG, PNG, atau WEBP).');
-  }
-  let bmp;
-  try {
-    bmp = await muatSebagaiGambar(file);
-  } catch (e) {
-    if (e && e.message && e.message !== 'obj-url') throw e;
-    throw new Error(
-      isHeic(file)
-        ? 'Format HEIC/HEIF tidak didukung peramban ini. Di galeri, simpan/kirim sebagai JPG lalu unggah lagi.'
-        : 'Gambar tidak dapat dibaca. Coba foto lain (JPG atau PNG) dari galeri.'
-    );
-  }
+async function gambarKeJpegBlob(bmp) {
   const w0 = bmp.width || bmp.naturalWidth || 0;
   const h0 = bmp.height || bmp.naturalHeight || 0;
   if (!w0 || !h0) {
@@ -303,16 +317,78 @@ export async function mampatkanFoto(file) {
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     ctx.drawImage(bmp, 0, 0, canvas.width, canvas.height);
     for (const mutu of [0.82, 0.7, 0.58, 0.45]) {
-      const blob = await new Promise((ok) => canvas.toBlob(ok, 'image/jpeg', mutu));
+      const blob = await new Promise((ok) => {
+        if (canvas.toBlob) canvas.toBlob(ok, 'image/jpeg', mutu);
+        else ok(null);
+      });
       if (blob && blob.size <= MAKS_BYTE_FOTO) {
         if (bmp.close) try { bmp.close(); } catch (_) {}
         return blob;
+      }
+      // Fallback WebView lama tanpa toBlob
+      if (!blob && typeof canvas.toDataURL === 'function') {
+        try {
+          const data = canvas.toDataURL('image/jpeg', mutu);
+          const bin = atob(data.split(',')[1] || '');
+          const arr = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+          const b = new Blob([arr], { type: 'image/jpeg' });
+          if (b.size <= MAKS_BYTE_FOTO) {
+            if (bmp.close) try { bmp.close(); } catch (_) {}
+            return b;
+          }
+        } catch (_) { /* lanjut */ }
       }
     }
     sisi = Math.round(sisi * 0.8);
   }
   if (bmp.close) try { bmp.close(); } catch (_) {}
   throw new Error('Foto terlalu besar. Coba foto lain atau potong dulu di galeri.');
+}
+
+/**
+ * Perkecil + ubah ke JPEG lewat canvas (metadata EXIF/lokasi otomatis hilang).
+ * HEIC/HEIF (sering dari kamera Android/iPhone) dikonversi dulu lewat heic2any.
+ */
+export async function mampatkanFoto(file) {
+  if (!bolehSebagaiGambar(file)) {
+    throw new Error('Pilih berkas gambar (JPG, PNG, WEBP, atau foto kamera).');
+  }
+
+  // HEIC/HEIF: konversi ke JPEG sebelum decode (browser biasanya tidak bisa drawImage HEIC).
+  let sumber = file;
+  if (isHeic(file)) {
+    try {
+      const jpeg = await heicKeJpegBlob(file);
+      sumber = new File([jpeg], String(file.name || 'foto').replace(/\.hei[cf]$/i, '.jpg'), {
+        type: 'image/jpeg',
+      });
+    } catch (e) {
+      console.error(e);
+      throw new Error(
+        'Tidak bisa membaca foto HEIC/HEIF. Pastikan ada koneksi internet (konverter dimuat sekali), atau di galeri ubah/simpan sebagai JPG lalu unggah lagi.'
+      );
+    }
+  }
+
+  let bmp;
+  try {
+    bmp = await muatSebagaiGambar(sumber);
+  } catch (e) {
+    // Kadang MIME kosong padahal isinya HEIC — coba konversi sekali.
+    if (!isHeic(file)) {
+      try {
+        const jpeg = await heicKeJpegBlob(file);
+        const asFile = new File([jpeg], 'foto.jpg', { type: 'image/jpeg' });
+        bmp = await muatSebagaiGambar(asFile);
+        return gambarKeJpegBlob(bmp);
+      } catch (e2) {
+        console.error(e, e2);
+      }
+    }
+    throw new Error('Gambar tidak dapat dibaca. Coba foto lain (JPG atau PNG) dari galeri.');
+  }
+  return gambarKeJpegBlob(bmp);
 }
 
 async function storageTools() {
