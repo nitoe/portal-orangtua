@@ -1,0 +1,343 @@
+rules_version = '2';
+
+// Firebase Storage — tanda tangan digital rapor STS + PDF perpustakaan + LMS
+// Deploy: firebase deploy --only storage
+// Path:
+//   tanda-tangan/kepsek.png
+//   tanda-tangan/stempel.png
+//   tanda-tangan/guru/{uid}.png   ← nama file = uid + ".png"
+//   perpus_digital/{uid}/{file}    ← PDF bacaan digital (unggah staf, baca publik)
+//   lms/materi/{kelas}/{fileName}
+//   lms/kuis/{kuisId}/{fileName}
+//   lms/stimulus/{uid}/{fileName}        ← video/audio stimulus bank soal (ANTIREGRESI §Soal.StimulusMedia.Upload)
+//   lms/tugas/{tugasId}/{fileName}       ← lampiran guru (ANTIREGRESI §Tugas.Lampiran)
+//   lms/pengumpulan/{tugasId}/{fileName} ← video bukti siswa (ANTIREGRESI §Tugas.Video)
+//   kuesioner_rumah/{taSlug}/{semester}/{kelas}/{siswaId}/{kebiasaanId}_{1|2}.jpg
+//                                        ← foto bukti kegiatan di rumah (ANTIREGRESI §Kuesioner.Rumah)
+//                                        baca: HANYA ortu pemilik + wali kelas kelas itu (bukan admin/guru bidang)
+
+service firebase.storage {
+  match /b/{bucket}/o {
+    // Akun STAF/orang tua (Firebase Auth email). Token siswa LMS (custom token dengan claim
+    // lmsSiswa) SENGAJA tidak dianggap «login», agar siswa tidak bisa membaca/mengubah file staf.
+    // Siswa membuka materi lewat download URL bertoken (tidak melewati rules).
+    // Token orang tua portal (claim ortuPortal) juga TIDAK dianggap «login» (ANTIREGRESI §Kuesioner.Rumah).
+    function isLoggedIn() {
+      return request.auth != null
+        && !('lmsSiswa' in request.auth.token)
+        && !('ortuPortal' in request.auth.token);
+    }
+
+    // Orang tua yang masuk di portal lewat Cloud Function loginOrtuPortal (claims: siswaId, kelas).
+    function isOrtuPortal() {
+      return request.auth != null
+        && 'ortuPortal' in request.auth.token
+        && request.auth.token.ortuPortal == true
+        && 'siswaId' in request.auth.token
+        && request.auth.token.siswaId is string
+        && request.auth.token.siswaId.size() > 0
+        && 'kelas' in request.auth.token
+        && request.auth.token.kelas is string;
+    }
+
+    function isSiswaLms() {
+      return request.auth != null
+        && 'lmsSiswa' in request.auth.token
+        && request.auth.token.lmsSiswa == true
+        && 'siswaId' in request.auth.token
+        && request.auth.token.siswaId is string
+        && request.auth.token.siswaId.size() > 0;
+    }
+
+    function isAdmin() {
+      return isLoggedIn()
+        && firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data.role == 'admin'
+        && (
+          !('aktif' in firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data)
+          || firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data.aktif == true
+        );
+    }
+
+    // Semua jenis guru + admin (selaras isGuru() di firestore.rules; bukan orang tua). Dipakai baca video pengumpulan — orang tua
+    // tidak boleh mengakses berkas video siswa lewat rules (ANTIREGRESI §Tugas.Video.6).
+    function guruStorage() {
+      return isLoggedIn()
+        && firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data.role in ['admin', 'guru', 'guru_akademik', 'guru_tahsin_tahfizh']
+        && (
+          !('aktif' in firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data)
+          || firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data.aktif == true
+        );
+    }
+
+    function gambarSah() {
+      return request.resource.size < 4 * 1024 * 1024
+        && request.resource.contentType.matches('image/.*');
+    }
+
+    function pdfSah() {
+      return request.resource.size < 40 * 1024 * 1024
+        && request.resource.contentType == 'application/pdf';
+    }
+
+    match /tanda-tangan/{allPaths=**} {
+      allow read: if isLoggedIn();
+    }
+
+    match /tanda-tangan/kepsek.png {
+      allow write: if isAdmin() && gambarSah();
+      allow delete: if isAdmin();
+    }
+
+    match /tanda-tangan/stempel.png {
+      allow write: if isAdmin() && gambarSah();
+      allow delete: if isAdmin();
+    }
+
+    // fileName = "{uid}.png" — jangan match {uid} saja (akan membandingkan uid dengan "uid.png")
+    match /tanda-tangan/guru/{fileName} {
+      allow write: if isLoggedIn()
+        && fileName == request.auth.uid + '.png'
+        && gambarSah();
+      allow delete: if isLoggedIn()
+        && fileName == request.auth.uid + '.png';
+    }
+
+    // PDF bacaan digital perpustakaan.
+    // Staf yang login hanya boleh menulis ke folder uid-nya sendiri.
+    // Baca diizinkan publik agar pembaca modal siswa (tanpa Auth) bisa memuat PDF.
+    match /perpus_digital/{uid}/{fileName} {
+      allow read: if true;
+      allow create, update: if isLoggedIn()
+        && uid == request.auth.uid
+        && pdfSah();
+      allow delete: if isLoggedIn()
+        && (uid == request.auth.uid || isAdmin());
+    }
+
+
+    // LMS materi: PDF / gambar / video
+    // Path: lms/materi/{kelas}/{fileName}
+    // Batas: gambar/pdf 10 MB, video 50 MB. Baca: staf login; tulis: staf login.
+    // Penegakan penugasan di app + firestore.rules (metadata di lms_materi).
+    function lmsGambarAtauPdf() {
+      return request.resource.size < 10 * 1024 * 1024
+        && (request.resource.contentType.matches('image/.*')
+            || request.resource.contentType == 'application/pdf');
+    }
+    function lmsVideo() {
+      return request.resource.size < 50 * 1024 * 1024
+        && request.resource.contentType.matches('video/.*');
+    }
+
+    match /lms/materi/{kelas}/{fileName} {
+      allow read: if isLoggedIn();
+      allow create, update: if isLoggedIn()
+        && (lmsGambarAtauPdf() || lmsVideo())
+        && fileName.size() > 0
+        && fileName.size() <= 200;
+      allow delete: if isLoggedIn();
+    }
+
+
+
+    // Gambar soal modul Kuis (lms_soal). Hanya staf (bukan token siswa LMS).
+    // Path: lms/kuis/{kuisId}/{fileName} — maks 5 MB, image only.
+    function lmsGambarKuis() {
+      return request.resource.size < 5 * 1024 * 1024
+        && request.resource.contentType.matches('image/.*');
+    }
+
+    match /lms/kuis/{kuisId}/{fileName} {
+      allow read: if isLoggedIn();
+      allow create, update: if isLoggedIn()
+        && lmsGambarKuis()
+        && kuisId.size() > 0
+        && kuisId.size() <= 80
+        && fileName.size() > 0
+        && fileName.size() <= 200;
+      allow delete: if isLoggedIn();
+    }
+
+    // ---- Media stimulus bank soal (ANTIREGRESI §Soal.StimulusMedia.Upload) ----
+    // Path: lms/stimulus/{uid}/{fileName}
+    // Tulis: staf login (uid path = auth.uid). Baca: publik (siswa main lewat download URL).
+    // Video ≤ 50 MB (mp4/webm); audio ≤ 20 MB (mpeg/mp3/mp4/m4a/ogg/wav/aac/webm).
+    function stimulusVideoSah() {
+      return request.resource.size > 0
+        && request.resource.size <= 50 * 1024 * 1024
+        && (request.resource.contentType == 'video/mp4'
+            || request.resource.contentType == 'video/webm');
+    }
+    function stimulusAudioSah() {
+      return request.resource.size > 0
+        && request.resource.size <= 20 * 1024 * 1024
+        && (request.resource.contentType == 'audio/mpeg'
+            || request.resource.contentType == 'audio/mp3'
+            || request.resource.contentType == 'audio/mp4'
+            || request.resource.contentType == 'audio/x-m4a'
+            || request.resource.contentType == 'audio/m4a'
+            || request.resource.contentType == 'audio/ogg'
+            || request.resource.contentType == 'audio/wav'
+            || request.resource.contentType == 'audio/x-wav'
+            || request.resource.contentType == 'audio/aac'
+            || request.resource.contentType == 'audio/webm');
+    }
+
+    match /lms/stimulus/{uid}/{fileName} {
+      allow read: if true;
+      allow create, update: if isLoggedIn()
+        && uid == request.auth.uid
+        && uid.size() > 0
+        && uid.size() <= 128
+        && fileName.size() > 0
+        && fileName.size() <= 220
+        && (stimulusVideoSah() || stimulusAudioSah());
+      allow delete: if isLoggedIn()
+        && (uid == request.auth.uid || isAdmin());
+    }
+
+    // ---- Lampiran tugas guru (ANTIREGRESI §Tugas.Lampiran) --------------------
+    // Path: lms/tugas/{tugasId}/{id}_{nama}
+    // Tulis: staf login. Baca: publik (siswa unduh lewat URL bertoken getDownloadURL).
+    // Batas 50 MB per berkas (selaras klien).
+    match /lms/tugas/{tugasId}/{fileName} {
+      allow read: if true;
+      allow create, update: if isLoggedIn()
+        && tugasId.size() > 0
+        && tugasId.size() <= 100
+        && fileName.size() > 0
+        && fileName.size() <= 220
+        && request.resource.size < 50 * 1024 * 1024;
+      allow delete: if isLoggedIn();
+    }
+
+    // ---- Video bukti pengumpulan siswa (ANTIREGRESI §Tugas.Video) ------------
+    // Path: lms/pengumpulan/{tugasId}/{siswaId}_{slot}.{webm|mp4}
+    // Nama berkas WAJIB diawali claim siswaId + '_' + slot 1..10 + ekstensi.
+    // Ukuran ≤ 100 MB (tanpa batas durasi, ANTIREGRESI LMS §Tugas.Video.Ukuran); tipe video/webm atau video/mp4 saja.
+    // Siswa: create/update/delete hanya miliknya, tugas aktif, belum dinilai.
+    // Baca: pemilik (siswa) atau guru/admin (guruStorage) — BUKAN isLoggedIn() (orang tua).
+    // Maks. 2 panggilan firestore per evaluasi (satu get tugas, satu exists nilai).
+
+    function videoPengumpulanSah() {
+      return request.resource.size > 0
+        && request.resource.size <= 100 * 1024 * 1024
+        && (request.resource.contentType == 'video/webm'
+            || request.resource.contentType == 'video/mp4');
+    }
+
+    // Nama: {siswaId}_{1..10}.webm|mp4  (siswaId dari claim token).
+    function namaVideoSiswa(fileName) {
+      return fileName.matches('^' + request.auth.token.siswaId + '_(10|[1-9])\\.(webm|mp4)$');
+    }
+
+    // Nama generik (guru unggah atas nama siswa): {siswaId}_{1..10}.webm|mp4
+    function namaVideoPengumpulan(fileName) {
+      return fileName.matches('^[A-Za-z0-9_-]+_(10|[1-9])\\.(webm|mp4)$');
+    }
+
+    // Tugas aktif + siswa belum dinilai. Satu get + satu exists (batas Storage rules).
+    function siswaBolehKelolaVideo(tugasId) {
+      let t = firestore.get(/databases/(default)/documents/lms_tugas/$(tugasId)).data;
+      return t.aktif == true
+        && !('selesai' in t && t.selesai == true)
+        // Tutup otomatis saat tenggat (+ toleransi 5 menit) — sama dengan firestore.rules.
+        && !('tutupSetelahTenggat' in t && t.tutupSetelahTenggat == true
+             && 'tenggat' in t && t.tenggat is timestamp
+             && request.time > t.tenggat + duration.value(5, 'm'))
+        && !firestore.exists(/databases/(default)/documents/lms_nilai_tugas/$(tugasId + '_' + request.auth.token.siswaId));
+    }
+
+    match /lms/pengumpulan/{tugasId}/{fileName} {
+      allow read: if (isSiswaLms()
+                      && fileName.matches('^' + request.auth.token.siswaId + '_.*'))
+                  || guruStorage();
+
+      allow create, update: if tugasId.size() > 0
+        && tugasId.size() <= 100
+        && videoPengumpulanSah()
+        && (
+          // Siswa: miliknya, tugas aktif, belum dinilai
+          (isSiswaLms()
+           && namaVideoSiswa(fileName)
+           && siswaBolehKelolaVideo(tugasId))
+          // Guru/admin: unggah video bukti atas nama siswa (ANTIREGRESI §Tugas.GuruUnggahKumpul)
+          || ((guruStorage() || isAdmin())
+              && namaVideoPengumpulan(fileName)
+              && firestore.exists(/databases/(default)/documents/lms_tugas/$(tugasId)))
+        );
+
+      // Hapus (ganti/reset): pemilik sebelum dinilai, atau guru/admin.
+      allow delete: if (isSiswaLms()
+                        && namaVideoSiswa(fileName)
+                        && siswaBolehKelolaVideo(tugasId))
+                    || guruStorage()
+                    || isAdmin();
+    }
+
+    // ---- Foto bukti kuesioner «Kegiatan Anak di Rumah» (ANTIREGRESI §Kuesioner.Rumah) ----
+    // Path: kuesioner_rumah/{ta}/{semester}/{kelas}/{siswaId}/{kebiasaanId}_{1|2}.jpg
+    // ta = tahun ajaran dengan '/'→'-' (mis. 2026-2027). JPEG < 1,5 MB (klien memampatkan, EXIF dibuang).
+    // Orang tua: tulis/hapus HANYA folder anaknya sendiri selama jendela (kuesioner_rumah_gerbang) dibuka.
+    // Baca: HANYA orang tua pemilik + wali kelas kelas tersebut.
+    //       Admin dan guru bidang studi TIDAK boleh membaca (privasi keluarga).
+    // Hapus: ortu (saat gerbang buka) atau wali kelas kelas tersebut (setelah rapor / hapus massal).
+    //       Admin tidak menghapus lewat klien; hapus massal dilakukan wali kelas.
+    // Maks. 2 dokumen Firestore per evaluasi: users/{uid} (staf) ATAU gerbang (orang tua).
+    function fotoRumahSah() {
+      return request.resource.size > 0
+        && request.resource.size < 1536 * 1024
+        && request.resource.contentType == 'image/jpeg';
+    }
+
+    function namaFotoRumahSah(fileName) {
+      return fileName.matches('^(bangunPagi|beribadah|olahraga|makanSehat|gemarBelajar|bermasyarakat|tidurCepat)_[12]\\.jpg$');
+    }
+
+    function pathFotoRumahSah(ta, semester, fileName) {
+      return ta.matches('^[0-9]{4}-[0-9]{4}$')
+        && semester in ['1', '2']
+        && namaFotoRumahSah(fileName);
+    }
+
+    function ortuPemilikFotoRumah(kelas, siswaId) {
+      return isOrtuPortal()
+        && request.auth.token.siswaId == siswaId
+        && request.auth.token.kelas == kelas;
+    }
+
+    function gerbangFotoRumahBuka(ta, semester, kelas) {
+      return firestore.get(/databases/(default)/documents/kuesioner_rumah_gerbang/$(kelas + '_' + ta + '_' + semester)).data.buka == true;
+    }
+
+    function waliStorage(kelas) {
+      let u = firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data;
+      return isLoggedIn()
+        && u.role in ['guru', 'guru_akademik']
+        && (!('aktif' in u) || u.aktif == true)
+        && 'waliKelas' in u
+        && u.waliKelas is list
+        && kelas in u.waliKelas;
+    }
+
+    match /kuesioner_rumah/{ta}/{semester}/{kelas}/{siswaId}/{fileName} {
+      // Privasi: bukan isAdmin(), bukan guru bidang (hanya wali kelas kelas ini + ortu pemilik).
+      allow read: if ortuPemilikFotoRumah(kelas, siswaId)
+                  || waliStorage(kelas);
+
+      allow create, update: if ortuPemilikFotoRumah(kelas, siswaId)
+                            && pathFotoRumahSah(ta, semester, fileName)
+                            && fotoRumahSah()
+                            && gerbangFotoRumahBuka(ta, semester, kelas);
+
+      allow delete: if (ortuPemilikFotoRumah(kelas, siswaId)
+                        && pathFotoRumahSah(ta, semester, fileName)
+                        && gerbangFotoRumahBuka(ta, semester, kelas))
+                    || waliStorage(kelas);
+    }
+
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}
