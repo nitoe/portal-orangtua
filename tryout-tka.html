@@ -92,7 +92,8 @@
     .to-delta--tetap{background:#f1f5f9;color:#475569}
 
     .to-mapel-grid{display:grid;gap:10px;grid-template-columns:1fr;margin-bottom:14px;align-items:start}
-    @media(min-width:720px){.to-mapel-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+    @media(min-width:720px){.to-mapel-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media(min-width:720px){.to-mapel-grid.to-mapel-grid--3{grid-template-columns:repeat(3,minmax(0,1fr))}}
     .to-mapel{--ac:#313083;--ac-soft:#eff0fa;--ac-line:#bfc3e8;background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow:hidden;position:relative}
     .to-mapel::before{content:'';position:absolute;inset:0 auto 0 0;width:4px;background:var(--ac)}
     .to-mapel--bi{--ac:#1d4ed8;--ac-soft:#eff6ff;--ac-line:#bfdbfe}
@@ -265,6 +266,10 @@
     import { applyTkaVisibility } from './assets/shell-nav.js?v=20261210c';
     const $ = (id) => document.getElementById(id);
     const LABEL = { BI: 'Bahasa Indonesia', MTK: 'Matematika', IPA: 'IPA' };
+    /** Tahun ini: IPA hanya tahap II (sudah dilaksanakan). Tahap I/III/IV/V = BI+MTK. */
+    function mapelUntukTahap(tahap) {
+      return tahap === 'II' ? ['BI', 'MTK', 'IPA'] : ['BI', 'MTK'];
+    }
 
     function escapeHtml(s) {
       return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
@@ -473,12 +478,12 @@
       const ringkas = `<div class="to-ringkas">${rank}${avg}</div>`;
 
       // Per mapel (+ pembanding tahap sebelumnya untuk mapel yang sama)
-      const kartu = ['BI', 'MTK', 'IPA'].map((k) => {
+      const kartu = mapelUntukTahap(t.tahap).map((k) => {
         const sebelum = tahapSebelumnya(list, idx, (p) => (p.nilai ? p.nilai[k] : null));
         return kartuMapel(k, n[k], seb[k], sebelum);
       }).join('');
 
-      const adaPembanding = ['BI', 'MTK', 'IPA'].some((k) => nilaiAda(n[k]) && tahapSebelumnya(list, idx, (p) => (p.nilai ? p.nilai[k] : null)));
+      const adaPembanding = mapelUntukTahap(t.tahap).some((k) => nilaiAda(n[k]) && tahapSebelumnya(list, idx, (p) => (p.nilai ? p.nilai[k] : null)));
       const legenda = adaPembanding
         ? '<p class="to-legend"><span class="to-delta to-delta--naik">▲</span> naik, <span class="to-delta to-delta--turun">▼</span> turun dibanding Try Out sebelumnya yang memuat mapel yang sama.</p>'
         : '';
@@ -521,7 +526,7 @@
         </div>
         ${warn}
         ${adaNilai ? ringkas : ''}
-        <div class="to-mapel-grid">${kartu}</div>
+        <div class="to-mapel-grid${mapelUntukTahap(t.tahap).length >= 3 ? ' to-mapel-grid--3' : ''}">${kartu}</div>
         ${legenda}
         ${catatan}
         ${topHtml}
