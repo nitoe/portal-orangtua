@@ -1,3 +1,14 @@
+## §Peringkat-Rapor.Portal — 10 besar dari snapshot saja (2026-12-23)
+
+1. **Sumber hanya** `rapor_peringkat_ortu` dengan `published == true` (ditulis aplikasi penilaian dari Leger Rapor). **Jangan** hitung ulang dari `nilai_tp`, `nilai_sts`, `nilai_sas`, atau `rapor_sts_ortu`.
+2. **Jangan** menyamakan dengan 5 Besar STS (`loadLimaBesarCapaian`): STS memakai aturan sum + mapel lengkap; Rapor memakai rata-rata padat §Peringkat-Leger di sisi penilaian.
+3. Field yang ditampilkan: `top[].ranking`, `nama`, `rata`, `nTerisi`, `nMapelLengkap` dari snapshot. Rata tampil **2 desimal** (sama Leger).
+4. Filter periode: `tahunAjaran` + `semester` dari `config/akademik` (atau tampilkan semua published bila config kosong — prefer selaras config).
+5. Setelah nilai di Leger berubah, portal **tetap** menampilkan snapshot lama sampai wali **Perbarui publikasi**.
+6. Tes: rank 1–10 + rata di portal = pratinjau halaman Publikasikan 10 besar Rapor di penilaian untuk kelas+periode yang sama.
+
+---
+
 ## §Kokurikuler.TemplateAi — kerangka kosong + katalog + panduan (2026-12-10h)
 
 1. **`templateProyek` bukan proyek contoh.** Field proyek (judul, deskripsi, langkah, dimensi, rubrik) kosong; daftar resmi hanya di `_katalogDimensi` (semua DPL aktif + semua subdimensi). Jangan mengembalikan judul «Contoh: …» atau isi proyek penjernih air sebagai template utama.

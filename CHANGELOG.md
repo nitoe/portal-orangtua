@@ -1,3 +1,28 @@
+## 2026-12-23 — 10 Besar Rapor (snapshot Leger Rapor)
+
+### Latar
+- Aplikasi penilaian mempublikasikan 10 besar dari **Leger tab Rapor** (nilai akhir rapor), bukan SAS murni.
+- Perlu halaman portal yang **hanya membaca snapshot** agar angka/urutan tidak beda dari Leger (pelajaran dari STS/TKA).
+
+### Perubahan
+- `assets/firebase.js`: `loadSepuluhBesarRapor()` — baca `rapor_peringkat_ortu` (`published == true`), filter periode aktif; **tidak** menghitung ulang ranking.
+- `sepuluh-besar-rapor.html` (baru): daftar 10 besar per kelas, sorot ananda, rata 2 desimal, penanda mapel terisi.
+- `beranda.html`: kartu **10 Besar Rapor**.
+- `lima-besar.html`: tab **10 Besar Rapor** (5 Besar STS tetap terpisah).
+
+### Tidak berubah
+- 5 Besar Capaian STS (`loadLimaBesarCapaian` / `lima-besar.html`) — sumber dan rumus tetap STS.
+
+### Deploy
+- Hosting portal saja (rules sudah di penilaian).
+
+### Uji
+1. Wali publish 10 besar di penilaian → buka portal `sepuluh-besar-rapor.html` → rank/rata = pratinjau penilaian.
+2. Kelas tanpa publish tidak muncul di filter.
+3. Ubah nilai di Leger tanpa publish ulang → portal tidak berubah.
+
+---
+
 ## 2026-12-10i — Privasi foto kuesioner rumah: hanya wali kelas (bukan admin)
 
 ### Latar

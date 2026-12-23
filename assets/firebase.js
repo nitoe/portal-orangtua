@@ -1748,3 +1748,120 @@ export async function loadRiwayatKuisMandiriAnak(siswaId) {
   items.sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
   return { items };
 }
+
+/**
+ * 10 besar Leger Rapor (nilai akhir semester) — HANYA snapshot publish.
+ * Sumber: rapor_peringkat_ortu + rapor_peringkat_publikasi (ditulis aplikasi penilaian).
+ * JANGAN hitung ulang dari nilai_tp / nilai_sts / nilai_sas / rapor_sts_ortu
+ * (ANTIREGRESI §Peringkat-Rapor.Portal — beda dengan 5 Besar STS).
+ *
+ * @returns {Promise<{
+ *   periodeLabel: string,
+ *   tahunAjaran: string,
+ *   semester: string,
+ *   byKelas: Record<string, Array<{ranking:number,siswaId:string,nama:string,kelas:string,rata:number,total:number|null,nTerisi:number,nMapelLengkap:number}>>,
+ *   kelasList: string[],
+ *   infoKelas: Record<string, {nMapelLengkap:number, nSiswaBerNilai:number, aturan?:string}>,
+ *   kosong: boolean,
+ * }>}
+ */
+export async function loadSepuluhBesarRapor() {
+  if (DEMO_MODE) {
+    await new Promise((r) => setTimeout(r, 150));
+    const demo = {
+      '5A': [
+        { ranking: 1, siswaId: 's1', nama: 'Ahmad Fauzan', kelas: '5A', rata: 91.25, total: 548, nTerisi: 6, nMapelLengkap: 6 },
+        { ranking: 2, siswaId: 's2', nama: 'Siti Aisyah', kelas: '5A', rata: 88.5, total: 531, nTerisi: 6, nMapelLengkap: 6 },
+        { ranking: 3, siswaId: 's3', nama: 'Muhammad Rizki', kelas: '5A', rata: 86.0, total: 516, nTerisi: 6, nMapelLengkap: 6 },
+        { ranking: 4, siswaId: 's-demo-4', nama: 'Anisa Putri', kelas: '5A', rata: 84.33, total: 506, nTerisi: 6, nMapelLengkap: 6 },
+        { ranking: 5, siswaId: 's-demo-5', nama: 'Dimas Pratama', kelas: '5A', rata: 82.17, total: 493, nTerisi: 6, nMapelLengkap: 6 },
+      ],
+    };
+    return {
+      periodeLabel: 'Rapor · Semester 1 · 2025/2026',
+      tahunAjaran: '2025/2026',
+      semester: '1',
+      byKelas: demo,
+      kelasList: ['5A'],
+      infoKelas: { '5A': { nMapelLengkap: 6, nSiswaBerNilai: 28, aturan: 'Demo' } },
+      kosong: false,
+    };
+  }
+
+  const { db, fsMod } = window.__fb;
+
+  let semester = '1';
+  let tahunAjaran = '';
+  try {
+    const cfg = await fsMod.getDoc(fsMod.doc(db, 'config', 'akademik'));
+    if (cfg.exists()) {
+      const c = cfg.data() || {};
+      semester = String(c.semesterAktif || c.semester || '1');
+      tahunAjaran = String(c.tahunAjaran || '');
+    }
+  } catch (err) {
+    console.warn('[Portal] config akademik:', err);
+  }
+
+  const periodeLabel = tahunAjaran
+    ? `Rapor · Semester ${semester} · ${tahunAjaran}`
+    : `Rapor · Semester ${semester}`;
+
+  /** @type {Record<string, any[]>} */
+  const byKelas = {};
+  /** @type {Record<string, {nMapelLengkap:number, nSiswaBerNilai:number, aturan?:string}>} */
+  const infoKelas = {};
+
+  try {
+    const snap = await fsMod.getDocs(fsMod.collection(db, 'rapor_peringkat_ortu'));
+    snap.forEach((docSnap) => {
+      const d = docSnap.data() || {};
+      if (d.published !== true) return;
+      // Selaraskan periode aktif bila config ada
+      if (tahunAjaran && d.tahunAjaran && String(d.tahunAjaran) !== tahunAjaran) return;
+      if (d.semester != null && String(d.semester) !== String(semester)) return;
+
+      const kelas = String(d.kelas || '').trim();
+      if (!kelas) return;
+      const nMapelLengkap = Number(d.nMapelLengkap) || 0;
+      const top = Array.isArray(d.top) ? d.top : [];
+      const rows = top
+        .map((t) => ({
+          ranking: typeof t.ranking === 'number' ? t.ranking : Number(t.ranking) || 0,
+          siswaId: String(t.siswaId || ''),
+          nama: String(t.nama || ''),
+          kelas,
+          rata: typeof t.rata === 'number' ? t.rata : Number(t.rata) || 0,
+          total: t.total == null ? null : Number(t.total),
+          nTerisi: Number(t.nTerisi) || 0,
+          nMapelLengkap,
+        }))
+        .filter((r) => r.ranking > 0 && r.nama)
+        .sort((a, b) => a.ranking - b.ranking || a.nama.localeCompare(b.nama, 'id'));
+
+      if (!rows.length) return;
+      byKelas[kelas] = rows;
+      infoKelas[kelas] = {
+        nMapelLengkap,
+        nSiswaBerNilai: Number(d.nSiswaBerNilai) || rows.length,
+        aturan: typeof d.aturan === 'string' ? d.aturan : '',
+      };
+    });
+  } catch (err) {
+    console.warn('[Portal] rapor_peringkat_ortu:', err);
+  }
+
+  const kelasList = Object.keys(byKelas).sort((a, b) =>
+    a.localeCompare(b, 'id', { numeric: true }),
+  );
+
+  return {
+    periodeLabel,
+    tahunAjaran,
+    semester,
+    byKelas,
+    kelasList,
+    infoKelas,
+    kosong: kelasList.length === 0,
+  };
+}
