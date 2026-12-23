@@ -1,3 +1,11 @@
+## §SepuluhBesarRapor.TanpaDisclaimerPanjang (2026-12-23f)
+
+1. Halaman `sepuluh-besar-rapor.html` **tidak** menampilkan blok disclaimer panjang «Tentang 10 Besar Rapor…» (sumber snapshot Leger, beda SAS/STS, rapor lengkap belum dibuka) saat data ranking tersedia.
+2. Jangan mengembalikan teks tersebut ke UI tanpa permintaan eksplisit.
+3. Empty state boleh tetap punya penjelasan singkat; logika ranking & snapshot tidak berubah.
+
+---
+
 ## §Capaian-Rapor.Portal (2026-12-23e)
 
 1. Capaian Rapor memakai `loadRaporCapaianResmi` / `rapor_capaian_ortu` — **bukan** `loadRaporStsResmi`.

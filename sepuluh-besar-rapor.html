@@ -538,12 +538,6 @@
       }
 
       $('mainContent').innerHTML = `
-        <div class="disclaimer">
-          <strong>Tentang 10 Besar Rapor.</strong>
-          Peringkat diambil dari <strong>snapshot Leger Rapor</strong> (nilai akhir rapor semester) yang dipublikasikan wali kelas — sama dengan Leger tab Rapor di aplikasi penilaian, <strong>bukan</strong> nilai SAS murni dan bukan 5 Besar STS.
-          Ranking memakai rata-rata mapel terisi; siswa dengan minimal satu nilai ikut diperingkat. Portal tidak menghitung ulang.
-          Rapor semester lengkap <strong>belum</strong> dibuka di portal (menunggu administrasi). Yang dipublikasikan hanya peringkat 10 besar dan capaian yang diizinkan sekolah.
-        </div>
         <div class="periode-pill">${escapeHtml(data.periodeLabel || 'Periode berjalan')}</div>
         <div class="kelas-filters">${filters}</div>
         ${renderList()}

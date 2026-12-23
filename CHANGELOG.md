@@ -1,3 +1,20 @@
+## 2026-12-23f — Hapus teks disclaimer 10 Besar Rapor di portal
+
+### Latar
+- Teks penjelasan panjang di halaman 10 Besar Rapor (sumber peringkat, beda dengan SAS/STS, rapor lengkap belum dibuka) tidak diperlukan di UI.
+
+### Perubahan
+- `sepuluh-besar-rapor.html`: hapus blok disclaimer «Tentang 10 Besar Rapor…» pada tampilan saat data 10 besar tersedia. Teks kosong (empty state) tetap.
+
+### Tidak berubah
+- Logika ranking, filter kelas, medali, tab Rapor/Capaian.
+- Publish snapshot di aplikasi penilaian.
+
+### Deploy
+- Hosting portal saja.
+
+---
+
 ## 2026-12-23e — Tab Capaian Rapor (bukan STS)
 
 ### Latar
