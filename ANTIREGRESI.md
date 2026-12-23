@@ -1,3 +1,13 @@
+## §Rapor.Portal.TanpaLembarSemester (2026-12-23b)
+
+1. **Jangan** menambahkan halaman portal untuk membuka/mencetak **lembar rapor semester lengkap** sampai sekolah memutuskan administrasi selesai.
+2. Menu sidebar bekas «SAS» = **Rapor**: hanya prestasi yang diizinkan (saat ini **10 Besar** dari snapshot Leger Rapor).
+3. **Rapor STS** (tengah semester) tetap di menu STS — itu domain berbeda.
+4. Publish dari penilaian: **capaian** + **10 besar rapor** boleh; **jangan** mengarahkan orang tua ke dokumen rapor semester penuh di portal.
+5. Kartu beranda «Rapor Semester» tetap disabled dengan penjelasan administrasi.
+
+---
+
 ## §Peringkat-Rapor.Portal — 10 besar dari snapshot saja (2026-12-23)
 
 1. **Sumber hanya** `rapor_peringkat_ortu` dengan `published == true` (ditulis aplikasi penilaian dari Leger Rapor). **Jangan** hitung ulang dari `nilai_tp`, `nilai_sts`, `nilai_sas`, atau `rapor_sts_ortu`.

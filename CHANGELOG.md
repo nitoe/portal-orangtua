@@ -1,3 +1,25 @@
+## 2026-12-23b — Menu SAS → Rapor; tanpa lembar rapor semester di portal
+
+### Latar
+- Menu sidebar «SAS» (disabled) membingungkan; yang dibutuhkan adalah area **Rapor** untuk prestasi semester.
+- Lembar rapor semester lengkap **belum** dibuka di portal: banyak orang tua masih menyelesaikan administrasi di sekolah.
+
+### Perubahan
+- Sidebar **SAS** diganti **Rapor** → `sepuluh-besar-rapor.html` (semua halaman shell).
+- **10 Besar** di bawah menu Rapor (bukan tab STS). Tab STS tetap: Rapor STS | Capaian | 5 Besar.
+- Beranda: kartu «Rapor SAS» → **Rapor Semester** status «Belum dibuka» (bukan publish lembar lengkap).
+- Teks disambiguasi: 10 besar = peringkat Leger Rapor, **bukan** lembar rapor lengkap.
+
+### Tidak berubah
+- Publikasi & tampilan **Rapor STS** (tengah semester) tetap.
+- Publish **5 besar STS** dan **capaian** tetap.
+- Publish **10 besar Leger Rapor** tetap (snapshot). Tidak ada fitur publish lembar rapor semester.
+
+### Deploy
+- Hosting portal saja.
+
+---
+
 ## 2026-12-23 — 10 Besar Rapor (snapshot Leger Rapor)
 
 ### Latar
