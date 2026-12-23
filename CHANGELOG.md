@@ -1,3 +1,24 @@
+## 2026-12-23i — Gambaran nilai akhir: urut + warna predikat + label terbaca
+
+### Latar
+- Bar chart capaian terasa overwhelming: label mapel terpotong, semua bar warna sama, urutan tidak informatif saat nilai tinggi merata.
+
+### Perubahan
+- `capaian-rapor.html` (bagian Gambaran nilai akhir):
+  - Urut **nilai tertinggi → terendah**.
+  - Label mapel **2 baris** (clamp) + `title` penuh.
+  - Warna bar per predikat: Sangat Baik / Baik / Cukup / Perlu Bimbingan.
+  - Bar lebih tipis (5px); legenda warna singkat.
+  - Catatan: «Urut dari nilai tertinggi…».
+
+### Tidak berubah
+- Kartu ringkasan interaktif, filter, kartu mapel, klasifikasi kalimat.
+
+### Deploy
+- Hosting portal saja.
+
+---
+
 ## 2026-12-23h — UI Capaian Rapor: kartu ringkasan interaktif
 
 ### Latar

@@ -1,3 +1,12 @@
+## §CapaianRapor.BarsPredikat (2026-12-23i)
+
+1. Bar «Gambaran nilai akhir» **wajib diurutkan menurun** menurut `nilai` (bukan urutan mapel mentah).
+2. Warna fill mengikuti ambang predikat portal: ≥90 SB (hijau), ≥84 Baik (merek), ≥75 Cukup (amber), &lt;75 PB (merah) — selaras `predikat()`.
+3. Label mapel tidak boleh `white-space: nowrap` + ellipsis saja; izinkan 2 baris + `title` nama penuh.
+4. Jangan mengembalikan satu warna `#313083` untuk semua bar tanpa legenda.
+
+---
+
 ## §CapaianRapor.SummaryCards (2026-12-23h)
 
 1. Filter capaian memakai **kartu ringkasan** (`.summary-card[data-f]`), bukan baris `.filter-btn` generik.
