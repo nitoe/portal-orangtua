@@ -1,3 +1,12 @@
+## §CapaianRapor.SummaryCards (2026-12-23h)
+
+1. Filter capaian memakai **kartu ringkasan** (`.summary-card[data-f]`), bukan baris `.filter-btn` generik.
+2. Kartu **Semua / Perlu / Sudah baik** wajib menampilkan angka besar + ikon; ketuk mengubah `filterAktif` dan me-render ulang.
+3. `metaPeriode` dari `tahunAjaran` + `semester` + `kelas` snapshot; jangan baca `config/akademik` di portal ortu.
+4. `escapeHtml` harus meng-encode `& < > "` ke entity; regresi encoding membuka XSS di nama mapel/kalimat.
+
+---
+
 ## §SepuluhBesarRapor.TabCapaian (2026-12-23g)
 
 1. `sepuluh-besar-rapor.html` **wajib** punya dua tab di `sts-tabs`: **10 Besar** (active) dan **Capaian** → `capaian-rapor.html`.

@@ -1,3 +1,25 @@
+## 2026-12-23h — UI Capaian Rapor: kartu ringkasan interaktif
+
+### Latar
+- Area atas tab Capaian terasa generik: chip teks kecil + baris filter terpisah, kurang setara dengan 10 Besar.
+
+### Perubahan
+- `capaian-rapor.html`:
+  - Header **periode** (tahun ajaran · semester · kelas) dari snapshot.
+  - **3 kartu ringkasan** interaktif (Semua / Perlu didampingi / Sudah baik): angka besar, ikon, status aktif.
+  - **Ketuk kartu = filter** (mengganti tombol filter generik).
+  - Petunjuk «Menampilkan: …».
+  - Perbaikan `escapeHtml` (encoding entity yang sebelumnya tidak berjalan).
+
+### Tidak berubah
+- Klasifikasi kalimat capaian, kartu mapel, bar nilai, legend predikat.
+- Tab 10 Besar | Capaian, data `rapor_capaian_ortu`.
+
+### Deploy
+- Hosting portal saja.
+
+---
+
 ## 2026-12-23g — Perbaiki tab Capaian di halaman 10 Besar Rapor
 
 ### Latar

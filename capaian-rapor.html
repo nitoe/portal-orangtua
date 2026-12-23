@@ -8,57 +8,113 @@
   <link rel="icon" type="image/png" href="assets/favicon-32.png">
   <link rel="stylesheet" href="assets/style.css?v=20261127e">
   <style>
-    .disclaimer {
-      background: #f8fafc;
-      border: 1px solid var(--border);
-      border-radius: var(--radius-card);
-      padding: 10px 12px;
+    .periode-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #eef2ff;
+      border: 1px solid #c7d2fe;
+      color: #313083;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    @media (max-width: 520px) {
+      .summary-grid { grid-template-columns: 1fr; }
+    }
+
+    .summary-card {
+      position: relative;
+      background: #fff;
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 14px 12px;
+      text-align: left;
+      cursor: pointer;
+      transition: border-color .15s, box-shadow .15s, transform .12s;
+      font-family: inherit;
+      width: 100%;
+    }
+    .summary-card:hover {
+      border-color: #c7d2fe;
+      box-shadow: 0 4px 14px rgba(49, 48, 131, 0.08);
+    }
+    .summary-card:active { transform: scale(0.98); }
+    .summary-card.active {
+      border-color: #313083;
+      box-shadow: 0 0 0 2px rgba(49, 48, 131, 0.18);
+    }
+    .summary-card.need.active {
+      border-color: #d97706;
+      box-shadow: 0 0 0 2px rgba(217, 119, 6, 0.2);
+      background: #fffbeb;
+    }
+    .summary-card.ok.active {
+      border-color: #059669;
+      box-shadow: 0 0 0 2px rgba(5, 150, 105, 0.18);
+      background: #ecfdf5;
+    }
+    .summary-card.all.active { background: #f8faff; }
+
+    .sc-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 10px;
+    }
+    .summary-card.all .sc-icon { background: #eef2ff; color: #313083; }
+    .summary-card.need .sc-icon { background: #fef3c7; color: #b45309; }
+    .summary-card.ok .sc-icon { background: #d1fae5; color: #047857; }
+
+    .sc-num {
+      font-size: 28px;
+      font-weight: 800;
+      line-height: 1;
+      color: #0f172a;
+      letter-spacing: -0.02em;
+    }
+    .summary-card.need .sc-num { color: #b45309; }
+    .summary-card.ok .sc-num { color: #047857; }
+    .summary-card.all .sc-num { color: #313083; }
+
+    .sc-label {
+      margin-top: 4px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #64748b;
+      line-height: 1.3;
+    }
+    .summary-card.active .sc-label { color: #334155; }
+
+    .sc-hint {
+      margin-top: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #94a3b8;
+    }
+    .summary-card.active .sc-hint { color: #313083; }
+    .summary-card.need.active .sc-hint { color: #b45309; }
+    .summary-card.ok.active .sc-hint { color: #047857; }
+
+    .filter-hint {
       font-size: 12.5px;
       color: var(--muted);
-      margin-bottom: 12px;
-      line-height: 1.4;
+      margin: 0 0 14px;
+      font-weight: 500;
     }
-    .disclaimer strong { color: #0f172a; }
-
-    .summary-row {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 12px;
-      flex-wrap: wrap;
-    }
-    .summary-chip {
-      background: #fff;
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 6px 12px;
-      font-size: 12.5px;
-      font-weight: 600;
-      color: #0f172a;
-    }
-    .summary-chip.need { background: #fffbeb; border-color: #fde68a; color: #92400e; }
-    .summary-chip.ok { background: #ecfdf5; border-color: #a7f3d0; color: #065f46; }
-
-    .filters {
-      display: flex;
-      gap: 6px;
-      margin-bottom: 14px;
-      flex-wrap: wrap;
-    }
-    .filter-btn {
-      border: 1px solid var(--border);
-      background: #fff;
-      border-radius: 8px;
-      padding: 6px 12px;
-      font-size: 13px;
-      font-weight: 600;
-      color: #334155;
-      cursor: pointer;
-    }
-    .filter-btn.active {
-      background: #313083;
-      border-color: #313083;
-      color: #fff;
-    }
+    .filter-hint strong { color: #0f172a; }
 
     .follow-card {
       background: #fffbeb;
@@ -109,14 +165,28 @@
       margin-bottom: 6px;
       font-size: 12px;
     }
-    .bar-row:last-child { margin-bottom: 0; }
-    .bar-label { font-weight: 600; color: #0f172a; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .bar-track { height: 8px; background: #e2e8f0; border-radius: 4px; overflow: hidden; }
-    .bar-fill { height: 100%; background: #313083; border-radius: 4px; }
-    .bar-val { text-align: right; font-weight: 600; color: #0f172a; }
+    .bar-label {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: #334155;
+      font-weight: 600;
+    }
+    .bar-track {
+      height: 8px;
+      background: #f1f5f9;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      background: #313083;
+      border-radius: 999px;
+    }
+    .bar-val { text-align: right; font-weight: 700; color: #0f172a; }
 
     .mapel-grid { display: grid; gap: 10px; }
-    @media (min-width: 720px) {
+    @media (min-width: 640px) {
       .mapel-grid { grid-template-columns: 1fr 1fr; }
     }
     .mapel-card {
@@ -130,66 +200,79 @@
     .mapel-head {
       display: flex;
       justify-content: space-between;
+      gap: 10px;
       align-items: flex-start;
-      gap: 8px;
     }
     .mapel-name { margin: 0; font-size: 14px; font-weight: 700; color: #0f172a; }
     .mapel-score { text-align: right; flex-shrink: 0; }
     .mapel-score .num { font-size: 18px; font-weight: 700; color: #313083; line-height: 1; }
     .mapel-score .pred { font-size: 11px; font-weight: 600; color: var(--muted); margin-top: 1px; }
     .status-badge {
-      display: inline-block;
-      font-size: 10.5px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.03em;
-      padding: 2px 6px;
-      border-radius: 4px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
       margin-top: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
     }
     .status-badge.need { background: #fffbeb; color: #92400e; }
     .status-badge.ok { background: #ecfdf5; color: #065f46; }
 
     .details { margin-top: 8px; }
     .details summary {
-      font-size: 12px;
+      cursor: pointer;
+      font-size: 12.5px;
       font-weight: 600;
       color: #313083;
-      cursor: pointer;
       list-style: none;
     }
     .details summary::-webkit-details-marker { display: none; }
     .details summary::before { content: '▸ '; }
     .details[open] summary::before { content: '▾ '; }
-    .block { margin-top: 6px; }
+
+    .block { margin-top: 8px; padding: 8px 10px; border-radius: 8px; }
+    .block-need { background: #fffbeb; }
+    .block-ok { background: #ecfdf5; }
     .block-label {
-      font-size: 10.5px;
+      font-size: 11px;
       font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.04em;
-      margin-bottom: 2px;
+      letter-spacing: 0.03em;
+      margin-bottom: 4px;
     }
-    .block-ok .block-label { color: #059669; }
-    .block-need .block-label { color: #d97706; }
-    .block p { margin: 0 0 4px; font-size: 12.5px; line-height: 1.45; color: #334155; }
-    .block-ok p { color: #065f46; }
-    .block-need p { color: #92400e; }
+    .block-need .block-label { color: #92400e; }
+    .block-ok .block-label { color: #065f46; }
+    .block p {
+      margin: 0 0 4px;
+      font-size: 12.5px;
+      line-height: 1.4;
+      color: #334155;
+    }
+    .block p:last-child { margin-bottom: 0; }
 
     .legend {
+      margin-top: 18px;
       background: #fff;
       border: 1px solid var(--border);
       border-radius: var(--radius-card);
       padding: 12px 14px;
-      margin-top: 14px;
     }
-    .legend h3 { margin: 0 0 6px; font-size: 12px; font-weight: 700; color: #0f172a; }
-    .legend-table { width: 100%; border-collapse: collapse; font-size: 12px; }
-    .legend-table td { padding: 4px 0; border-bottom: 1px solid #f1f5f9; }
-    .legend-table td:first-child { font-weight: 600; color: #0f172a; width: 110px; }
-    .legend-table tr:last-child td { border-bottom: none; }
-    .legend p { margin: 8px 0 0; font-size: 11.5px; color: var(--muted); line-height: 1.4; }
+    .legend h3 {
+      margin: 0 0 8px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #0f172a;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .legend-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .legend-table td { padding: 4px 0; color: #334155; }
+    .legend-table td:last-child { text-align: right; font-weight: 600; color: #0f172a; }
+
     .empty-filter { padding: 20px; text-align: center; color: var(--muted); font-size: 13px; }
-</style>
+  </style>
 </head>
 <body>
   <div class="app-frame">
@@ -307,8 +390,8 @@
 
     function escapeHtml(s) {
       return String(s || '')
-        .replace(/&/g, '&').replace(/</g, '<')
-        .replace(/>/g, '>').replace(/"/g, '"');
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     }
 
     // Ambang dari akademikRumus.ts LEVEL_RANGE_DEFAULT (pengetahuan).
@@ -351,6 +434,7 @@
 
     let dataMapel = [];
     let filterAktif = 'semua';
+    let metaPeriode = '';
 
     function render() {
       const perluMapel = dataMapel.filter(m => m.status === 'perlu');
@@ -360,16 +444,37 @@
         : filterAktif === 'baik' ? okMapel
         : dataMapel;
 
+      const total = dataMapel.length;
+      const filterLabel = filterAktif === 'perlu' ? 'Perlu didampingi'
+        : filterAktif === 'baik' ? 'Sudah baik' : 'Semua mapel';
+
+      const iconAll = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>`;
+      const iconNeed = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 9v4"/><path d="M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>`;
+      const iconOk = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="M22 4 12 14.01l-3-3"/></svg>`;
+
       const summary = `
-        <div class="summary-row">
-          <span class="summary-chip need">${perluMapel.length} mapel perlu didampingi</span>
-          <span class="summary-chip ok">${okMapel.length} mapel sudah baik</span>
+        ${metaPeriode ? `<div class="periode-pill">${escapeHtml(metaPeriode)}</div>` : ''}
+        <div class="summary-grid" role="group" aria-label="Filter capaian">
+          <button type="button" class="summary-card all ${filterAktif === 'semua' ? 'active' : ''}" data-f="semua" aria-pressed="${filterAktif === 'semua'}">
+            <div class="sc-icon">${iconAll}</div>
+            <div class="sc-num">${total}</div>
+            <div class="sc-label">Semua mapel</div>
+            <div class="sc-hint">${filterAktif === 'semua' ? 'Sedang ditampilkan' : 'Ketuk untuk lihat semua'}</div>
+          </button>
+          <button type="button" class="summary-card need ${filterAktif === 'perlu' ? 'active' : ''}" data-f="perlu" aria-pressed="${filterAktif === 'perlu'}">
+            <div class="sc-icon">${iconNeed}</div>
+            <div class="sc-num">${perluMapel.length}</div>
+            <div class="sc-label">Perlu didampingi</div>
+            <div class="sc-hint">${filterAktif === 'perlu' ? 'Sedang ditampilkan' : 'Ketuk untuk saring'}</div>
+          </button>
+          <button type="button" class="summary-card ok ${filterAktif === 'baik' ? 'active' : ''}" data-f="baik" aria-pressed="${filterAktif === 'baik'}">
+            <div class="sc-icon">${iconOk}</div>
+            <div class="sc-num">${okMapel.length}</div>
+            <div class="sc-label">Sudah baik</div>
+            <div class="sc-hint">${filterAktif === 'baik' ? 'Sedang ditampilkan' : 'Ketuk untuk saring'}</div>
+          </button>
         </div>
-        <div class="filters">
-          <button type="button" class="filter-btn ${filterAktif === 'semua' ? 'active' : ''}" data-f="semua">Semua</button>
-          <button type="button" class="filter-btn ${filterAktif === 'perlu' ? 'active' : ''}" data-f="perlu">Perlu didampingi</button>
-          <button type="button" class="filter-btn ${filterAktif === 'baik' ? 'active' : ''}" data-f="baik">Sudah baik</button>
-        </div>
+        <p class="filter-hint">Menampilkan: <strong>${filterLabel}</strong> · ${filtered.length} mapel</p>
       `;
 
       const followItems = [];
@@ -456,7 +561,7 @@
         </section>
       `;
 
-      document.querySelectorAll('.filter-btn').forEach(btn => {
+      document.querySelectorAll('.summary-card').forEach(btn => {
         btn.addEventListener('click', () => {
           filterAktif = btn.dataset.f;
           render();
@@ -496,7 +601,17 @@
         return;
       }
 
-      const baris = Array.isArray(hasil.data.baris) ? hasil.data.baris : [];
+      const d = hasil.data || {};
+      const ta = d.tahunAjaran || '';
+      const sem = d.semester || '';
+      const kelasLabel = d.kelas || anak.kelas || '';
+      const bits = [];
+      if (ta) bits.push(ta);
+      if (sem) bits.push(sem === '1' || sem === 1 ? 'Semester 1' : sem === '2' || sem === 2 ? 'Semester 2' : `Semester ${sem}`);
+      if (kelasLabel) bits.push(`Kelas ${kelasLabel}`);
+      metaPeriode = bits.length ? bits.join(' · ') : 'Periode berjalan';
+
+      const baris = Array.isArray(d.baris) ? d.baris : [];
       dataMapel = baris.map(b => {
         const kalimat = Array.isArray(b.capaian) ? b.capaian.filter(Boolean) : [];
         const perlu = [];
