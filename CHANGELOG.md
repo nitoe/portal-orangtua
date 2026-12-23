@@ -1,3 +1,22 @@
+## 2026-12-23g — Perbaiki tab Capaian di halaman 10 Besar Rapor
+
+### Latar
+- Di `sepuluh-besar-rapor.html` tab bar hanya menampilkan «10 Besar»; link «Capaian» hilang sehingga pengguna tidak bisa berpindah ke `capaian-rapor.html` dari halaman ranking.
+- Di `capaian-rapor.html` kedua tab sudah benar (10 Besar + Capaian).
+
+### Perubahan
+- `sepuluh-besar-rapor.html`: tambah tab **Capaian** → `capaian-rapor.html` di `sts-tabs` (selaras dengan `capaian-rapor.html`).
+- Disclaimer panjang tetap dihapus (2026-12-23f).
+
+### Tidak berubah
+- `capaian-rapor.html`, logika ranking, filter kelas, medali.
+- Tab STS (Rapor | Capaian | 5 Besar) tidak disentuh.
+
+### Deploy
+- Hosting portal saja.
+
+---
+
 ## 2026-12-23f — Hapus teks disclaimer 10 Besar Rapor di portal
 
 ### Latar

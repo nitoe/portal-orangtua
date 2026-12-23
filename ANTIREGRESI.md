@@ -1,3 +1,11 @@
+## §SepuluhBesarRapor.TabCapaian (2026-12-23g)
+
+1. `sepuluh-besar-rapor.html` **wajib** punya dua tab di `sts-tabs`: **10 Besar** (active) dan **Capaian** → `capaian-rapor.html`.
+2. Jangan menghapus tab Capaian saat mengedit halaman ranking; pasangan tab harus simetris dengan `capaian-rapor.html`.
+3. Domain terpisah dari tab STS (`rapor-sts.html` / `capaian.html` / `lima-besar.html`).
+
+---
+
 ## §SepuluhBesarRapor.TanpaDisclaimerPanjang (2026-12-23f)
 
 1. Halaman `sepuluh-besar-rapor.html` **tidak** menampilkan blok disclaimer panjang «Tentang 10 Besar Rapor…» (sumber snapshot Leger, beda SAS/STS, rapor lengkap belum dibuka) saat data ranking tersedia.
