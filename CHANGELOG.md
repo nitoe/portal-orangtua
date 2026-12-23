@@ -1,3 +1,18 @@
+## 2026-12-23d — Medali 10 besar: angka 4–10 unik + desain lebih halus
+
+### Latar
+- Rank 5–10 menampilkan medali angka «5» yang sama (clamp `Math.min(5, …)`).
+- Medali terasa seadanya.
+
+### Perubahan
+- `sepuluh-besar-rapor.html`: `rankIconSvg` mendukung rank **1–10**; medali 4–10 warna berbeda + pita; angka sesuai peringkat; gradient ID unik per ikon.
+- `lima-besar.html`: medali 4–5 diselaraskan (desain sama, tanpa clamp keliru).
+
+### Deploy
+- Hosting portal saja.
+
+---
+
 ## 2026-12-23b — Menu SAS → Rapor; tanpa lembar rapor semester di portal
 
 ### Latar

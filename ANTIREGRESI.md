@@ -1,3 +1,10 @@
+## §Portal.MedaliPeringkat (2026-12-23d)
+
+1. `rankIconSvg` **jangan** `Math.min(5, rank)` — rank 6–10 wajib angka dan warna sendiri.
+2. Gradient/filter SVG memakai **id unik per instance** agar banyak kartu di DOM tidak saling menimpa fill.
+
+---
+
 ## §Rapor.Portal.TanpaLembarSemester (2026-12-23b)
 
 1. **Jangan** menambahkan halaman portal untuk membuka/mencetak **lembar rapor semester lengkap** sampai sekolah memutuskan administrasi selesai.
