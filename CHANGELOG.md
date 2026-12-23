@@ -1,3 +1,17 @@
+## 2026-12-23j — Hapus catatan kaki di Gambaran nilai akhir
+
+### Latar
+- Teks «Urut dari nilai tertinggi. Hanya nilai ananda — tanpa perbandingan dengan siswa lain.» tidak perlu ditampilkan.
+
+### Perubahan
+- `capaian-rapor.html`: hapus paragraf catatan di bawah grafik Gambaran nilai akhir.
+- Urutan bar, warna predikat, legenda warna, dan label mapel tetap.
+
+### Deploy
+- Hosting portal saja.
+
+---
+
 ## 2026-12-23i — Gambaran nilai akhir: urut + warna predikat + label terbaca
 
 ### Latar

@@ -1,3 +1,10 @@
+## §CapaianRapor.BarsTanpaCatatanKaki (2026-12-23j)
+
+1. Di bawah grafik «Gambaran nilai akhir» **jangan** menampilkan catatan «Urut dari nilai tertinggi…» / «Hanya nilai ananda…».
+2. Legenda predikat warna (`bars-legend`) tetap boleh ada; yang dihapus hanya paragraf penjelasan.
+
+---
+
 ## §CapaianRapor.BarsPredikat (2026-12-23i)
 
 1. Bar «Gambaran nilai akhir» **wajib diurutkan menurun** menurut `nilai` (bukan urutan mapel mentah).
