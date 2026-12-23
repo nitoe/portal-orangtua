@@ -1,3 +1,18 @@
+## 2026-12-23e — Tab Capaian Rapor (bukan STS)
+
+### Latar
+- Menu Rapor perlu tab Capaian dari nilai akhir rapor semester.
+
+### Perubahan
+- `assets/firebase.js`: `loadRaporCapaianResmi` → `rapor_capaian_ortu`.
+- `capaian-rapor.html` (baru): tab di menu Rapor.
+- `sepuluh-besar-rapor.html`: tab Capaian.
+
+### Deploy
+- Hosting portal (setelah rules penilaian).
+
+---
+
 ## 2026-12-23d — Medali 10 besar: angka 4–10 unik + desain lebih halus
 
 ### Latar

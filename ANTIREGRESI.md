@@ -1,3 +1,10 @@
+## §Capaian-Rapor.Portal (2026-12-23e)
+
+1. Capaian Rapor memakai `loadRaporCapaianResmi` / `rapor_capaian_ortu` — **bukan** `loadRaporStsResmi`.
+2. Jangan menampilkan lembar rapor semester penuh di portal.
+
+---
+
 ## §Portal.MedaliPeringkat (2026-12-23d)
 
 1. `rankIconSvg` **jangan** `Math.min(5, rank)` — rank 6–10 wajib angka dan warna sendiri.

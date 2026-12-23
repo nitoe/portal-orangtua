@@ -1865,3 +1865,116 @@ export async function loadSepuluhBesarRapor() {
     kosong: kelasList.length === 0,
   };
 }
+
+
+/**
+ * Capaian Rapor Semester (nilai akhir Leger Rapor) — snapshot saja.
+ * BUKAN capaian STS (`rapor_sts_ortu`) dan BUKAN lembar rapor lengkap.
+ * Koleksi: rapor_capaian_ortu + gerbang rapor_capaian_publikasi.
+ *
+ * @returns {Promise<{ published: boolean, data: object|null, alasan?: string }>}
+ */
+export async function loadRaporCapaianResmi(siswaId) {
+  if (DEMO_MODE) {
+    await new Promise((r) => setTimeout(r, 120));
+    return {
+      published: true,
+      data: {
+        siswaId: 's-demo',
+        nama: 'Siswa Demo',
+        kelas: '5A',
+        semester: '1',
+        tahunAjaran: '2025/2026',
+        jenis: 'rapor_semester',
+        baris: [
+          {
+            mapel: 'Pendidikan Agama Islam dan Budi Pekerti',
+            muatan: 'wajib',
+            nilaiAkhir: 88,
+            capaian: [
+              'Menunjukkan penguasaan yang baik dalam memahami makna ibadah.',
+              'Perlu peningkatan dalam menghafal doa sehari-hari.',
+            ],
+          },
+          {
+            mapel: 'Matematika',
+            muatan: 'wajib',
+            nilaiAkhir: 91,
+            capaian: ['Sangat baik dalam menyelesaikan operasi hitung bilangan.'],
+          },
+        ],
+      },
+    };
+  }
+
+  const { db, fsMod } = window.__fb;
+  if (!siswaId) return { published: false, data: null, alasan: 'Siswa tidak ditemukan.' };
+
+  let semester = '1';
+  let tahunAjaran = '';
+  try {
+    const cfg = await fsMod.getDoc(fsMod.doc(db, 'config', 'akademik'));
+    if (cfg.exists()) {
+      const c = cfg.data() || {};
+      semester = String(c.semesterAktif || c.semester || '1');
+      tahunAjaran = String(c.tahunAjaran || '');
+    }
+  } catch (err) {
+    console.warn('[Portal] config akademik:', err);
+  }
+
+  const id = `${siswaId}_${tahunAjaran}_${semester}`.replace(/\//g, '-');
+  let snap;
+  try {
+    snap = await fsMod.getDoc(fsMod.doc(db, 'rapor_capaian_ortu', id));
+  } catch (err) {
+    console.warn('[Portal] rapor_capaian_ortu:', err);
+    return { published: false, data: null, alasan: 'Gagal memuat capaian.' };
+  }
+  if (!snap.exists()) {
+    return {
+      published: false,
+      data: null,
+      alasan: 'Capaian rapor semester belum dipublikasikan wali kelas.',
+    };
+  }
+  const d = snap.data() || {};
+  if (d.published !== true) {
+    return {
+      published: false,
+      data: null,
+      alasan: 'Capaian rapor semester belum dipublikasikan wali kelas.',
+    };
+  }
+
+  // Opsional: cek gerbang kelas
+  const kelas = String(d.kelas || '');
+  if (kelas && tahunAjaran) {
+    const pubId = `${kelas}_${tahunAjaran}_${semester}`.replace(/\//g, '-');
+    try {
+      const g = await fsMod.getDoc(fsMod.doc(db, 'rapor_capaian_publikasi', pubId));
+      if (g.exists() && g.data()?.published !== true) {
+        return {
+          published: false,
+          data: null,
+          alasan: 'Capaian rapor semester belum dipublikasikan wali kelas.',
+        };
+      }
+    } catch (err) {
+      console.warn('[Portal] rapor_capaian_publikasi:', err);
+    }
+  }
+
+  return {
+    published: true,
+    data: {
+      siswaId: String(d.siswaId || siswaId),
+      nama: String(d.nama || ''),
+      kelas,
+      semester: String(d.semester || semester),
+      tahunAjaran: String(d.tahunAjaran || tahunAjaran),
+      jenis: 'rapor_semester',
+      baris: Array.isArray(d.baris) ? d.baris : [],
+    },
+  };
+}
