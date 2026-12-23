@@ -1875,6 +1875,12 @@ export async function loadSepuluhBesarRapor() {
  * @returns {Promise<{ published: boolean, data: object|null, alasan?: string }>}
  */
 export async function loadRaporCapaianResmi(siswaId) {
+  /**
+   * Capaian Rapor Semester — snapshot `rapor_capaian_ortu` saja.
+   * Portal tanpa Auth: JANGAN baca config/akademik (rules hanya isGuru).
+   * Pola sama loadRaporStsResmi: query by siswaId, pilih published + gerbang.
+   */
+  if (!siswaId) return { published: false, data: null, alasan: 'Siswa tidak ditemukan.', reason: 'kosong' };
   if (DEMO_MODE) {
     await new Promise((r) => setTimeout(r, 120));
     return {
@@ -1908,73 +1914,76 @@ export async function loadRaporCapaianResmi(siswaId) {
   }
 
   const { db, fsMod } = window.__fb;
-  if (!siswaId) return { published: false, data: null, alasan: 'Siswa tidak ditemukan.' };
-
-  let semester = '1';
-  let tahunAjaran = '';
-  try {
-    const cfg = await fsMod.getDoc(fsMod.doc(db, 'config', 'akademik'));
-    if (cfg.exists()) {
-      const c = cfg.data() || {};
-      semester = String(c.semesterAktif || c.semester || '1');
-      tahunAjaran = String(c.tahunAjaran || '');
-    }
-  } catch (err) {
-    console.warn('[Portal] config akademik:', err);
-  }
-
-  const id = `${siswaId}_${tahunAjaran}_${semester}`.replace(/\//g, '-');
   let snap;
   try {
-    snap = await fsMod.getDoc(fsMod.doc(db, 'rapor_capaian_ortu', id));
+    const q = fsMod.query(
+      fsMod.collection(db, 'rapor_capaian_ortu'),
+      fsMod.where('siswaId', '==', siswaId),
+    );
+    snap = await fsMod.getDocs(q);
   } catch (err) {
-    console.warn('[Portal] rapor_capaian_ortu:', err);
-    return { published: false, data: null, alasan: 'Gagal memuat capaian.' };
-  }
-  if (!snap.exists()) {
+    console.warn('[Portal] rapor_capaian_ortu query:', err);
     return {
       published: false,
       data: null,
-      alasan: 'Capaian rapor semester belum dipublikasikan wali kelas.',
-    };
-  }
-  const d = snap.data() || {};
-  if (d.published !== true) {
-    return {
-      published: false,
-      data: null,
-      alasan: 'Capaian rapor semester belum dipublikasikan wali kelas.',
+      alasan: 'Gagal memuat capaian. Periksa rules rapor_capaian_ortu (allow read).',
+      reason: 'error',
     };
   }
 
-  // Opsional: cek gerbang kelas
-  const kelas = String(d.kelas || '');
-  if (kelas && tahunAjaran) {
-    const pubId = `${kelas}_${tahunAjaran}_${semester}`.replace(/\//g, '-');
-    try {
-      const g = await fsMod.getDoc(fsMod.doc(db, 'rapor_capaian_publikasi', pubId));
-      if (g.exists() && g.data()?.published !== true) {
-        return {
-          published: false,
-          data: null,
-          alasan: 'Capaian rapor semester belum dipublikasikan wali kelas.',
-        };
+  const semua = [];
+  snap.forEach((docSnap) => {
+    semua.push(docSnap.data() || {});
+  });
+  semua.sort((a, b) => {
+    const ta = String(b.tahunAjaran || '').localeCompare(String(a.tahunAjaran || ''), 'id');
+    if (ta) return ta;
+    return String(b.semester || '').localeCompare(String(a.semester || ''));
+  });
+
+  if (!semua.length) {
+    return {
+      published: false,
+      data: null,
+      alasan: 'Capaian rapor semester belum dipublikasikan wali kelas.',
+      reason: 'kosong',
+    };
+  }
+
+  for (const d of semua) {
+    if (d.published !== true) continue;
+    const kelas = String(d.kelas || '');
+    const ta = String(d.tahunAjaran || '');
+    const sem = String(d.semester || '1');
+    // Gerbang kelas (opsional): bila dokumen gerbang ada, wajib published
+    if (kelas && ta) {
+      const pubId = `${kelas}_${ta}_${sem}`.replace(/\//g, '-');
+      try {
+        const g = await fsMod.getDoc(fsMod.doc(db, 'rapor_capaian_publikasi', pubId));
+        if (g.exists() && g.data()?.published !== true) continue;
+      } catch (err) {
+        console.warn('[Portal] rapor_capaian_publikasi:', err);
+        // baca gerbang gagal → tetap izinkan jika snapshot published
       }
-    } catch (err) {
-      console.warn('[Portal] rapor_capaian_publikasi:', err);
     }
+    return {
+      published: true,
+      data: {
+        siswaId: String(d.siswaId || siswaId),
+        nama: String(d.nama || ''),
+        kelas,
+        semester: sem,
+        tahunAjaran: ta,
+        jenis: 'rapor_semester',
+        baris: Array.isArray(d.baris) ? d.baris : [],
+      },
+    };
   }
 
   return {
-    published: true,
-    data: {
-      siswaId: String(d.siswaId || siswaId),
-      nama: String(d.nama || ''),
-      kelas,
-      semester: String(d.semester || semester),
-      tahunAjaran: String(d.tahunAjaran || tahunAjaran),
-      jenis: 'rapor_semester',
-      baris: Array.isArray(d.baris) ? d.baris : [],
-    },
+    published: false,
+    data: null,
+    alasan: 'Capaian rapor semester belum dipublikasikan wali kelas.',
+    reason: 'gerbang',
   };
 }
