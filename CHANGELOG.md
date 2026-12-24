@@ -1,5 +1,20 @@
 # Changelog — Portal Orang Tua
 
+## 2026-12-24b — Analisis TKA: sub-kelompok materi dalam tab mapel
+
+- Di dalam tab BI/MTK/IPA, soal dikelompokkan menurut `tipeMateri` (dimensi/elemen).
+- MTK: Bilangan · Geometri dan Pengukuran · Data. BI: Pemahaman Tekstual · Inferensial · Evaluasi dan Apresiasi.
+- Butuh snapshot LMS yang sudah menyertakan `tipeMateri` (publish ulang analisis).
+- File: `tryout-tka.html`.
+
+## 2026-12-24 — Analisis TKA: tab per mata pelajaran + filter perlu perhatian
+
+- Analisis jawaban tidak lagi menumpuk semua mapel dalam satu gulir panjang.
+- **Tab mapel** (BI / MTK / IPA yang ada di snapshot): ganti mapel tanpa scroll panjang.
+- Badge merah di tab = jumlah butir «perlu perhatian» (salah / sebagian / kosong).
+- Filter **Semua** / **Perlu perhatian** berlaku untuk **mapel yang sedang aktif**.
+- File: `tryout-tka.html`.
+
 ## 2026-12-24 — Analisis TKA: tab per mata pelajaran + filter perlu perhatian
 
 - Analisis jawaban tidak lagi menumpuk semua mapel dalam satu gulir panjang.

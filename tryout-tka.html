@@ -198,6 +198,11 @@
     .to-an-mapel-head h4{margin:0;font-size:13px;font-weight:800;color:var(--muh-800)}
     .to-an-mapel-head .sk{font-size:18px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--muh-700)}
     .to-an-mapel-head .sk small{font-size:11px;font-weight:600;color:var(--muted)}
+    .to-an-materi{margin:0 0 14px}
+    .to-an-materi:last-child{margin-bottom:0}
+    .to-an-materi-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;margin:0 0 8px;padding:7px 10px;border-radius:10px;background:#f8fafc;border:1px solid #e2e8f0}
+    .to-an-materi-head h5{margin:0;font-size:12.5px;font-weight:800;color:#334155;letter-spacing:-.01em}
+    .to-an-materi-head .cnt{font-size:11px;font-weight:600;color:#64748b}
     .to-an-soal{border:1px solid var(--border);border-left-width:4px;border-radius:12px;padding:11px 12px;margin-bottom:8px;background:#fff}
     .to-an-soal--benar{border-left-color:#10b981}
     .to-an-soal--salah{border-left-color:#ef4444}
@@ -629,32 +634,85 @@
         </button>`;
       }).join('');
 
-      const list = soal.length
-        ? soal.map((s) => {
-            const st = s.status || 'kosong';
-            const cls = `to-an-soal to-an-soal--${st}`;
-            const bahas = s.pembahasan
-              ? `<div class="to-an-bahas"><p class="lbl">Pembahasan</p><p>${escapeHtml(s.pembahasan)}</p></div>`
-              : '';
-            return `<article class="${cls}">
-              <div class="to-an-soal-meta">
-                <span class="no">No. ${Number(s.no) || '—'}</span>
-                <span class="to-an-badge to-an-badge--${st}">${LABEL_STATUS_AN[st] || st}</span>
-                <span class="no" style="margin-left:auto">${Number(s.skor) || 0}/${Number(s.skorMaks) || 0}</span>
-              </div>
-              ${s.stimulusHtml || s.stimulus ? `<div class="to-an-bahas" style="margin-bottom:8px;border-style:solid"><p class="lbl">Bacaan / stimulus</p>${s.stimulusHtml ? `<div class="to-an-stim-html">${s.stimulusHtml}</div>` : `<p>${escapeHtml(s.stimulus)}</p>`}</div>` : ''}
-              ${s.gambarDataUrl ? `<div class="to-an-img"><img src="${s.gambarDataUrl}" alt="Gambar soal ${s.no}" loading="lazy"/></div>` : ''}
-              <p class="to-an-teks">${escapeHtml(s.teksSoal || '(tanpa teks)')}</p>
-              <div class="to-an-grid">
-                <div class="to-an-box"><p class="lbl">Jawaban ananda</p><p>${escapeHtml(s.jawabTeks || '(kosong)')}</p></div>
-                <div class="to-an-box to-an-box--kunci"><p class="lbl">Kunci jawaban</p><p>${escapeHtml(s.kunciTeks || '—')}</p></div>
-              </div>
-              ${bahas}
-            </article>`;
-          }).join('')
-        : `<p class="to-an-kosong">${filterSalah
-            ? 'Tidak ada soal yang perlu perhatian pada mapel ini.'
-            : 'Belum ada butir soal untuk mapel ini.'}</p>`;
+      /** Urutan materi kanonis per mapel ortu (selaras MATERI_TKA di LMS). */
+      const URUT_MATERI = {
+        BI: ['Pemahaman Tekstual', 'Pemahaman Inferensial', 'Evaluasi dan Apresiasi'],
+        MTK: ['Bilangan', 'Geometri dan Pengukuran', 'Data'],
+        IPA: [
+          'Pancaindra Manusia',
+          'Siklus Hidup dan Pelestarian Makhluk Hidup',
+          'Zat dan Wujudnya',
+          'Energi dan Perubahannya',
+          'Gaya dan Pengaruhnya',
+          'Bumi dan Pelestarian SDA',
+          'Sistem Organ Manusia',
+          'Ekosistem dan Lingkungan',
+          'Gelombang Bunyi dan Cahaya',
+          'Energi Alternatif',
+          'Bumi dan Antariksa',
+        ],
+      };
+      const urutKanon = URUT_MATERI[key] || [];
+
+      function kartuSoal(s) {
+        const st = s.status || 'kosong';
+        const cls = `to-an-soal to-an-soal--${st}`;
+        const bahas = s.pembahasan
+          ? `<div class="to-an-bahas"><p class="lbl">Pembahasan</p><p>${escapeHtml(s.pembahasan)}</p></div>`
+          : '';
+        return `<article class="${cls}">
+          <div class="to-an-soal-meta">
+            <span class="no">No. ${Number(s.no) || '—'}</span>
+            <span class="to-an-badge to-an-badge--${st}">${LABEL_STATUS_AN[st] || st}</span>
+            <span class="no" style="margin-left:auto">${Number(s.skor) || 0}/${Number(s.skorMaks) || 0}</span>
+          </div>
+          ${s.stimulusHtml || s.stimulus ? `<div class="to-an-bahas" style="margin-bottom:8px;border-style:solid"><p class="lbl">Bacaan / stimulus</p>${s.stimulusHtml ? `<div class="to-an-stim-html">${s.stimulusHtml}</div>` : `<p>${escapeHtml(s.stimulus)}</p>`}</div>` : ''}
+          ${s.gambarDataUrl ? `<div class="to-an-img"><img src="${s.gambarDataUrl}" alt="Gambar soal ${s.no}" loading="lazy"/></div>` : ''}
+          <p class="to-an-teks">${escapeHtml(s.teksSoal || '(tanpa teks)')}</p>
+          <div class="to-an-grid">
+            <div class="to-an-box"><p class="lbl">Jawaban ananda</p><p>${escapeHtml(s.jawabTeks || '(kosong)')}</p></div>
+            <div class="to-an-box to-an-box--kunci"><p class="lbl">Kunci jawaban</p><p>${escapeHtml(s.kunciTeks || '—')}</p></div>
+          </div>
+          ${bahas}
+        </article>`;
+      }
+
+      let list;
+      if (!soal.length) {
+        list = `<p class="to-an-kosong">${filterSalah
+          ? 'Tidak ada soal yang perlu perhatian pada mapel ini.'
+          : 'Belum ada butir soal untuk mapel ini.'}</p>`;
+      } else {
+        // Kelompokkan menurut tipeMateri (dimensi/elemen).
+        const buckets = new Map();
+        for (const s of soal) {
+          const mat = (s.tipeMateri && String(s.tipeMateri).trim()) || 'Lainnya / belum dilabeli';
+          if (!buckets.has(mat)) buckets.set(mat, []);
+          buckets.get(mat).push(s);
+        }
+        const names = Array.from(buckets.keys());
+        names.sort((a, b) => {
+          if (a === 'Lainnya / belum dilabeli') return 1;
+          if (b === 'Lainnya / belum dilabeli') return -1;
+          const ia = urutKanon.indexOf(a);
+          const ib = urutKanon.indexOf(b);
+          if (ia >= 0 && ib >= 0) return ia - ib;
+          if (ia >= 0) return -1;
+          if (ib >= 0) return 1;
+          return a.localeCompare(b, 'id');
+        });
+        // Satu kelompok saja → tanpa sub-header (hemat ruang); multi → header materi.
+        if (names.length === 1 && names[0] === 'Lainnya / belum dilabeli') {
+          list = buckets.get(names[0]).map(kartuSoal).join('');
+        } else if (names.length === 1) {
+          list = `<div class="to-an-materi"><div class="to-an-materi-head"><h5>${escapeHtml(names[0])}</h5><span class="cnt">${buckets.get(names[0]).length} soal</span></div>${buckets.get(names[0]).map(kartuSoal).join('')}</div>`;
+        } else {
+          list = names.map((nm) => {
+            const arr = buckets.get(nm);
+            return `<div class="to-an-materi"><div class="to-an-materi-head"><h5>${escapeHtml(nm)}</h5><span class="cnt">${arr.length} soal</span></div>${arr.map(kartuSoal).join('')}</div>`;
+          }).join('');
+        }
+      }
 
       return `<div class="to-an-tabs" role="tablist" aria-label="Mata pelajaran">${tabs}</div>
         <div class="to-an-mapel to-an-mapel--${key.toLowerCase()}" id="anPanelMapel" role="tabpanel" data-mapel="${escapeHtml(key)}">
