@@ -178,8 +178,22 @@
     .to-an-chip{border:1px solid var(--border);background:#fff;border-radius:999px;padding:4px 10px;font-size:11px;font-weight:700;color:#475569;cursor:pointer}
     .to-an-chip[aria-pressed="true"]{background:var(--muh-600);color:#fff;border-color:var(--muh-600)}
     .to-an-body{padding:12px 14px 14px}
-    .to-an-mapel{margin-bottom:16px}
-    .to-an-mapel:last-child{margin-bottom:0}
+    .to-an-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px;padding:0}
+    .to-an-tab{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--border);background:#fff;border-radius:999px;padding:6px 12px;font-size:12px;font-weight:700;color:#475569;cursor:pointer;line-height:1.2}
+    .to-an-tab:hover{border-color:#94a3b8;color:#0f172a}
+    .to-an-tab--aktif{background:var(--muh-600);color:#fff;border-color:var(--muh-600)}
+    .to-an-tab--bi.to-an-tab--aktif{background:#1d4ed8;border-color:#1d4ed8}
+    .to-an-tab--mtk.to-an-tab--aktif{background:#0f766e;border-color:#0f766e}
+    .to-an-tab--ipa.to-an-tab--aktif{background:#be123c;border-color:#be123c}
+    .to-an-tab-badge{display:inline-flex;align-items:center;justify-content:center;min-width:1.25rem;height:1.25rem;padding:0 5px;border-radius:999px;font-size:10px;font-weight:800;background:rgba(239,68,68,.12);color:#b91c1c}
+    .to-an-tab--aktif .to-an-tab-badge{background:rgba(255,255,255,.25);color:#fff}
+    .to-an-mapel{margin-bottom:0}
+    .to-an-mapel--bi .to-an-mapel-head{background:linear-gradient(135deg,#eff6ff,#fff 80%);border-color:#bfdbfe}
+    .to-an-mapel--mtk .to-an-mapel-head{background:linear-gradient(135deg,#f0fdfa,#fff 80%);border-color:#99f6e4}
+    .to-an-mapel--ipa .to-an-mapel-head{background:linear-gradient(135deg,#fff1f2,#fff 80%);border-color:#fecdd3}
+    .to-an-mapel--bi .to-an-mapel-head h4{color:#1e40af}
+    .to-an-mapel--mtk .to-an-mapel-head h4{color:#115e59}
+    .to-an-mapel--ipa .to-an-mapel-head h4{color:#9f1239}
     .to-an-mapel-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px;margin-bottom:10px;padding:10px 12px;border-radius:12px;background:linear-gradient(135deg,var(--muh-50),#fff 80%);border:1px solid var(--muh-200)}
     .to-an-mapel-head h4{margin:0;font-size:13px;font-weight:800;color:var(--muh-800)}
     .to-an-mapel-head .sk{font-size:18px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--muh-700)}
@@ -587,49 +601,72 @@
     };
     const URUT_MAPEL_AN = ['BI', 'MTK', 'IPA'];
 
-    function htmlAnalisisOrtu(dok, filterSalah) {
+    function htmlAnalisisOrtu(dok, filterSalah, mapelKey) {
       if (!dok || !dok.mapel) return `<p class="to-an-kosong">Analisis jawaban belum dibuka oleh wali kelas.</p>`;
-      const mapels = URUT_MAPEL_AN.map((k) => dok.mapel[k]).filter((m) => m && Array.isArray(m.soal));
-      if (!mapels.length) return `<p class="to-an-kosong">Analisis jawaban belum dibuka oleh wali kelas.</p>`;
-      return mapels.map((m) => {
-        let soal = m.soal || [];
-        if (filterSalah) soal = soal.filter((s) => s.status === 'salah' || s.status === 'sebagian' || s.status === 'kosong');
-        const benar = (m.soal || []).filter((s) => s.status === 'benar').length;
-        const total = (m.soal || []).length;
-        const nilai = m.nilai100 != null ? m.nilai100 : '—';
-        const list = soal.length
-          ? soal.map((s) => {
-              const st = s.status || 'kosong';
-              const cls = `to-an-soal to-an-soal--${st}`;
-              const bahas = s.pembahasan
-                ? `<div class="to-an-bahas"><p class="lbl">Pembahasan</p><p>${escapeHtml(s.pembahasan)}</p></div>`
-                : '';
-              return `<article class="${cls}">
-                <div class="to-an-soal-meta">
-                  <span class="no">No. ${Number(s.no) || '—'}</span>
-                  <span class="to-an-badge to-an-badge--${st}">${LABEL_STATUS_AN[st] || st}</span>
-                  <span class="no" style="margin-left:auto">${Number(s.skor) || 0}/${Number(s.skorMaks) || 0}</span>
-                </div>
-                ${s.stimulusHtml || s.stimulus ? `<div class="to-an-bahas" style="margin-bottom:8px;border-style:solid"><p class="lbl">Bacaan / stimulus</p>${s.stimulusHtml ? `<div class="to-an-stim-html">${s.stimulusHtml}</div>` : `<p>${escapeHtml(s.stimulus)}</p>`}</div>` : ''}
-                ${s.gambarDataUrl ? `<div class="to-an-img"><img src="${s.gambarDataUrl}" alt="Gambar soal ${s.no}" loading="lazy"/></div>` : ''}
-                <p class="to-an-teks">${escapeHtml(s.teksSoal || '(tanpa teks)')}</p>
-                <div class="to-an-grid">
-                  <div class="to-an-box"><p class="lbl">Jawaban ananda</p><p>${escapeHtml(s.jawabTeks || '(kosong)')}</p></div>
-                  <div class="to-an-box to-an-box--kunci"><p class="lbl">Kunci jawaban</p><p>${escapeHtml(s.kunciTeks || '—')}</p></div>
-                </div>
-                ${bahas}
-              </article>`;
-            }).join('')
-          : `<p class="to-an-kosong">${filterSalah ? 'Tidak ada soal yang perlu perhatian pada mapel ini.' : 'Belum ada soal.'}</p>`;
-        return `<div class="to-an-mapel" data-mapel="${escapeHtml(m.mapel || '')}">
+      const keys = URUT_MAPEL_AN.filter((k) => dok.mapel[k] && Array.isArray(dok.mapel[k].soal) && dok.mapel[k].soal.length);
+      if (!keys.length) return `<p class="to-an-kosong">Analisis jawaban belum dibuka oleh wali kelas.</p>`;
+      const key = keys.includes(mapelKey) ? mapelKey : keys[0];
+      const m = dok.mapel[key];
+      let soal = m.soal || [];
+      if (filterSalah) {
+        soal = soal.filter((s) => s.status === 'salah' || s.status === 'sebagian' || s.status === 'kosong');
+      }
+      const benar = (m.soal || []).filter((s) => s.status === 'benar').length;
+      const total = (m.soal || []).length;
+      const nilai = m.nilai100 != null ? m.nilai100 : '—';
+      const namaMapel = { BI: 'Bahasa Indonesia', MTK: 'Matematika', IPA: 'IPA' };
+      const labelMapel = m.label || namaMapel[key] || key;
+
+      const tabs = keys.map((k) => {
+        const mm = dok.mapel[k];
+        const perlu = (mm.soal || []).filter((s) =>
+          s.status === 'salah' || s.status === 'sebagian' || s.status === 'kosong').length;
+        const aktif = k === key;
+        const lbl = mm.label || namaMapel[k] || k;
+        return `<button type="button" role="tab" class="to-an-tab to-an-tab--${k.toLowerCase()}${aktif ? ' to-an-tab--aktif' : ''}"
+          data-mapel="${k}" aria-selected="${aktif}" aria-controls="anPanelMapel">
+          ${escapeHtml(lbl)}${perlu ? `<span class="to-an-tab-badge" title="Perlu perhatian">${perlu}</span>` : ''}
+        </button>`;
+      }).join('');
+
+      const list = soal.length
+        ? soal.map((s) => {
+            const st = s.status || 'kosong';
+            const cls = `to-an-soal to-an-soal--${st}`;
+            const bahas = s.pembahasan
+              ? `<div class="to-an-bahas"><p class="lbl">Pembahasan</p><p>${escapeHtml(s.pembahasan)}</p></div>`
+              : '';
+            return `<article class="${cls}">
+              <div class="to-an-soal-meta">
+                <span class="no">No. ${Number(s.no) || '—'}</span>
+                <span class="to-an-badge to-an-badge--${st}">${LABEL_STATUS_AN[st] || st}</span>
+                <span class="no" style="margin-left:auto">${Number(s.skor) || 0}/${Number(s.skorMaks) || 0}</span>
+              </div>
+              ${s.stimulusHtml || s.stimulus ? `<div class="to-an-bahas" style="margin-bottom:8px;border-style:solid"><p class="lbl">Bacaan / stimulus</p>${s.stimulusHtml ? `<div class="to-an-stim-html">${s.stimulusHtml}</div>` : `<p>${escapeHtml(s.stimulus)}</p>`}</div>` : ''}
+              ${s.gambarDataUrl ? `<div class="to-an-img"><img src="${s.gambarDataUrl}" alt="Gambar soal ${s.no}" loading="lazy"/></div>` : ''}
+              <p class="to-an-teks">${escapeHtml(s.teksSoal || '(tanpa teks)')}</p>
+              <div class="to-an-grid">
+                <div class="to-an-box"><p class="lbl">Jawaban ananda</p><p>${escapeHtml(s.jawabTeks || '(kosong)')}</p></div>
+                <div class="to-an-box to-an-box--kunci"><p class="lbl">Kunci jawaban</p><p>${escapeHtml(s.kunciTeks || '—')}</p></div>
+              </div>
+              ${bahas}
+            </article>`;
+          }).join('')
+        : `<p class="to-an-kosong">${filterSalah
+            ? 'Tidak ada soal yang perlu perhatian pada mapel ini.'
+            : 'Belum ada butir soal untuk mapel ini.'}</p>`;
+
+      return `<div class="to-an-tabs" role="tablist" aria-label="Mata pelajaran">${tabs}</div>
+        <div class="to-an-mapel to-an-mapel--${key.toLowerCase()}" id="anPanelMapel" role="tabpanel" data-mapel="${escapeHtml(key)}">
           <div class="to-an-mapel-head">
-            <div><h4>${escapeHtml(m.label || m.mapel || '')}</h4>
-              <span style="font-size:11px;color:var(--muted)">${benar}/${total} benar</span></div>
+            <div>
+              <h4>${escapeHtml(labelMapel)}</h4>
+              <span style="font-size:11px;color:var(--muted)">${benar}/${total} benar${filterSalah ? ` · menampilkan ${soal.length} perlu perhatian` : ''}</span>
+            </div>
             <div class="sk">${escapeHtml(String(nilai))}<small> /100</small></div>
           </div>
           ${list}
         </div>`;
-      }).join('');
     }
 
     function blokAnalisisShell() {
@@ -681,6 +718,19 @@
 
       let cacheAnalisis = {};
       let filterSalahAn = false;
+      /** Mapel tab aktif di analisis (BI/MTK/IPA) — filter «Perlu perhatian» mengikuti tab ini. */
+      let anMapelAktif = null;
+
+      function tampilAnalisisBody(dok) {
+        const body = $('anBody');
+        if (!body || !dok) return;
+        body.innerHTML = htmlAnalisisOrtu(dok, filterSalahAn, anMapelAktif);
+        // Sinkronkan anMapelAktif ke panel (bukan tombol tab yang juga punya data-mapel).
+        const panel = body.querySelector('#anPanelMapel[data-mapel], .to-an-mapel[data-mapel]');
+        if (panel && panel.getAttribute('data-mapel')) {
+          anMapelAktif = panel.getAttribute('data-mapel');
+        }
+      }
 
       async function muatDanTampilAnalisis() {
         const t = list[pilih];
@@ -700,23 +750,37 @@
             body.innerHTML = '';
             return;
           }
-          body.innerHTML = htmlAnalisisOrtu(dok, filterSalahAn);
+          // Ganti tahap: reset tab mapel agar default ke mapel pertama tahap itu.
+          anMapelAktif = null;
+          tampilAnalisisBody(dok);
+
           const bAll = $('anFilterSemua');
           const bSal = $('anFilterSalah');
           if (bAll && bSal) {
+            bAll.setAttribute('aria-pressed', filterSalahAn ? 'false' : 'true');
+            bSal.setAttribute('aria-pressed', filterSalahAn ? 'true' : 'false');
             bAll.onclick = () => {
               filterSalahAn = false;
               bAll.setAttribute('aria-pressed', 'true');
               bSal.setAttribute('aria-pressed', 'false');
-              body.innerHTML = htmlAnalisisOrtu(cacheAnalisis[key], false);
+              tampilAnalisisBody(cacheAnalisis[key]);
             };
             bSal.onclick = () => {
               filterSalahAn = true;
               bAll.setAttribute('aria-pressed', 'false');
               bSal.setAttribute('aria-pressed', 'true');
-              body.innerHTML = htmlAnalisisOrtu(cacheAnalisis[key], true);
+              tampilAnalisisBody(cacheAnalisis[key]);
             };
           }
+          // Tab mapel: delegasi di blok agar tetap hidup setelah re-render body.
+          blok.onclick = (ev) => {
+            const tab = ev.target.closest('button.to-an-tab[data-mapel]');
+            if (!tab || !blok.contains(tab)) return;
+            const mk = tab.getAttribute('data-mapel');
+            if (!mk || mk === anMapelAktif) return;
+            anMapelAktif = mk;
+            tampilAnalisisBody(cacheAnalisis[key]);
+          };
         } catch (e) {
           console.warn(e);
           blok.hidden = true;

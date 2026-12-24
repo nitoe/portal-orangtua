@@ -1,5 +1,14 @@
 # Changelog — Portal Orang Tua
 
+## 2026-12-24 — Analisis TKA: tab per mata pelajaran + filter perlu perhatian
+
+- Analisis jawaban tidak lagi menumpuk semua mapel dalam satu gulir panjang.
+- **Tab mapel** (BI / MTK / IPA yang ada di snapshot): ganti mapel tanpa scroll panjang.
+- Badge merah di tab = jumlah butir «perlu perhatian» (salah / sebagian / kosong).
+- Filter **Semua** / **Perlu perhatian** berlaku untuk **mapel yang sedang aktif**; ganti tab tetap menghormati filter.
+- File: `tryout-tka.html`.
+- Deploy: hosting portal.
+
 ## 2026-12-24 — Analisis TKA: teks soal multi-baris (pre-wrap)
 
 - `.to-an-teks` memakai `white-space: pre-wrap` agar pernyataan BS / opsi dari snapshot LMS tampil per baris.
