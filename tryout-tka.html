@@ -606,6 +606,50 @@
     };
     const URUT_MAPEL_AN = ['BI', 'MTK', 'IPA'];
 
+
+    const MATERI_TKA_KNOWN_AN = [
+      'Geometri dan Pengukuran',
+      'Pemahaman Tekstual',
+      'Pemahaman Inferensial',
+      'Evaluasi dan Apresiasi',
+      'Bilangan',
+      'Data',
+      'Pancaindra Manusia',
+      'Siklus Hidup dan Pelestarian Makhluk Hidup',
+      'Zat dan Wujudnya',
+      'Energi dan Perubahannya',
+      'Gaya dan Pengaruhnya',
+      'Bumi dan Pelestarian SDA',
+      'Sistem Organ Manusia',
+      'Ekosistem dan Lingkungan',
+      'Gelombang Bunyi dan Cahaya',
+      'Energi Alternatif',
+      'Bumi dan Antariksa',
+    ];
+    function materiDariJudulPortal(teks) {
+      if (!teks) return '';
+      const t = String(teks).replace(/\s+/g, ' ').trim();
+      const lower = t.toLowerCase();
+      for (const m of MATERI_TKA_KNOWN_AN) {
+        if (lower.includes(m.toLowerCase())) return m;
+      }
+      const m = t.match(/\s*[—–\-]\s*([^—–\-]+)\s*$/);
+      if (m && m[1]) {
+        const cand = m[1].trim();
+        const cl = cand.toLowerCase();
+        for (const k of MATERI_TKA_KNOWN_AN) {
+          if (cl === k.toLowerCase() || cl.includes(k.toLowerCase())) return k;
+        }
+        if (cand.length >= 3 && cand.length <= 80) return cand;
+      }
+      return '';
+    }
+    function materiSoalAn(s) {
+      const a = s.tipeMateri && String(s.tipeMateri).trim();
+      if (a) return a;
+      return materiDariJudulPortal(s.sumberPaketJudul) || '';
+    }
+
     function htmlAnalisisOrtu(dok, filterSalah, mapelKey) {
       if (!dok || !dok.mapel) return `<p class="to-an-kosong">Analisis jawaban belum dibuka oleh wali kelas.</p>`;
       const keys = URUT_MAPEL_AN.filter((k) => dok.mapel[k] && Array.isArray(dok.mapel[k].soal) && dok.mapel[k].soal.length);
@@ -686,7 +730,7 @@
         // Kelompokkan menurut tipeMateri (dimensi/elemen).
         const buckets = new Map();
         for (const s of soal) {
-          const mat = (s.tipeMateri && String(s.tipeMateri).trim()) || 'Lainnya / belum dilabeli';
+          const mat = materiSoalAn(s) || 'Lainnya / belum dilabeli';
           if (!buckets.has(mat)) buckets.set(mat, []);
           buckets.get(mat).push(s);
         }
