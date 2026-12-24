@@ -603,6 +603,7 @@
                   <span class="to-an-badge to-an-badge--${st}">${LABEL_STATUS_AN[st] || st}</span>
                   <span class="no" style="margin-left:auto">${Number(s.skor) || 0}/${Number(s.skorMaks) || 0}</span>
                 </div>
+                ${s.stimulus ? `<div class="to-an-bahas" style="margin-bottom:8px;border-style:solid"><p class="lbl">Bacaan / stimulus</p><p>${escapeHtml(s.stimulus)}</p></div>` : ''}
                 <p class="to-an-teks">${escapeHtml(s.teksSoal || '(tanpa teks)')}</p>
                 <div class="to-an-grid">
                   <div class="to-an-box"><p class="lbl">Jawaban ananda</p><p>${escapeHtml(s.jawabTeks || '(kosong)')}</p></div>

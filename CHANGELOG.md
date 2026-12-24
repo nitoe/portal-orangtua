@@ -1,5 +1,10 @@
 # Changelog — Portal Orang Tua
 
+## 2026-12-24e — Analisis TKA: tampilkan bacaan/stimulus
+
+- Blok analisis jawaban menampilkan **Bacaan / stimulus** di atas teks soal bila ada di snapshot.
+- File: `tryout-tka.html`.
+
 ## 2026-12-24 — Analisis jawaban Try Out TKA per soal
 
 - Di **Try Out TKA**, bila wali kelas sudah mempublikasikan analisis, muncul blok **Analisis jawaban** di bawah ringkasan tahap.
