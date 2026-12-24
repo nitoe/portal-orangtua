@@ -208,8 +208,21 @@
     .to-an-soal--salah{border-left-color:#ef4444}
     .to-an-soal--sebagian{border-left-color:#f59e0b}
     .to-an-soal--kosong,.to-an-soal--manual{border-left-color:#94a3b8}
-    .to-an-soal-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:6px}
+    .to-an-soal-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:0;cursor:pointer;user-select:none}
     .to-an-soal-meta .no{font-size:11px;font-weight:800;color:#64748b}
+    .to-an-soal-meta .chev{margin-left:4px;font-size:10px;color:#94a3b8;transition:transform .15s ease}
+    .to-an-soal.is-open .to-an-soal-meta .chev{transform:rotate(90deg)}
+    .to-an-soal-body{display:none;margin-top:8px}
+    .to-an-soal.is-open .to-an-soal-body{display:block}
+    .to-an-soal-preview{margin:6px 0 0;font-size:12.5px;line-height:1.45;color:#64748b;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+    .to-an-soal.is-open .to-an-soal-preview{display:none}
+    .to-an-materi-head{cursor:pointer;user-select:none}
+    .to-an-materi-head .chev{font-size:10px;color:#94a3b8;margin-right:4px;display:inline-block;transition:transform .15s ease}
+    .to-an-materi.is-open .to-an-materi-head .chev{transform:rotate(90deg)}
+    .to-an-materi-body{display:none}
+    .to-an-materi.is-open .to-an-materi-body{display:block}
+    .to-an-tools-toggle{border:1px solid var(--border);background:#fff;border-radius:999px;padding:4px 10px;font-size:11px;font-weight:700;color:#475569;cursor:pointer}
+    .to-an-tools-toggle:hover{border-color:#94a3b8}
     .to-an-badge{display:inline-flex;align-items:center;border-radius:999px;padding:2px 8px;font-size:10.5px;font-weight:800}
     .to-an-badge--benar{background:#ecfdf5;color:#065f46}
     .to-an-badge--salah{background:#fef2f2;color:#991b1b}
@@ -700,24 +713,31 @@
 
       function kartuSoal(s) {
         const st = s.status || 'kosong';
-        const cls = `to-an-soal to-an-soal--${st}`;
+        // Salah/sebagian/kosong: buka default agar fokus perbaikan; benar: tertutup.
+        const buka = st === 'salah' || st === 'sebagian' || st === 'kosong';
+        const cls = `to-an-soal to-an-soal--${st}${buka ? ' is-open' : ''}`;
         const bahas = s.pembahasan
           ? `<div class="to-an-bahas"><p class="lbl">Pembahasan</p><p>${escapeHtml(s.pembahasan)}</p></div>`
           : '';
-        return `<article class="${cls}">
-          <div class="to-an-soal-meta">
+        const teks = s.teksSoal || '(tanpa teks)';
+        return `<article class="${cls}" data-an-soal="1">
+          <div class="to-an-soal-meta" role="button" tabindex="0" aria-expanded="${buka ? 'true' : 'false'}" title="Klik untuk buka/tutup rincian">
+            <span class="chev" aria-hidden="true">▶</span>
             <span class="no">No. ${Number(s.no) || '—'}</span>
             <span class="to-an-badge to-an-badge--${st}">${LABEL_STATUS_AN[st] || st}</span>
             <span class="no" style="margin-left:auto">${Number(s.skor) || 0}/${Number(s.skorMaks) || 0}</span>
           </div>
-          ${s.stimulusHtml || s.stimulus ? `<div class="to-an-bahas" style="margin-bottom:8px;border-style:solid"><p class="lbl">Bacaan / stimulus</p>${s.stimulusHtml ? `<div class="to-an-stim-html">${s.stimulusHtml}</div>` : `<p>${escapeHtml(s.stimulus)}</p>`}</div>` : ''}
-          ${s.gambarDataUrl ? `<div class="to-an-img"><img src="${s.gambarDataUrl}" alt="Gambar soal ${s.no}" loading="lazy"/></div>` : ''}
-          <p class="to-an-teks">${escapeHtml(s.teksSoal || '(tanpa teks)')}</p>
-          <div class="to-an-grid">
-            <div class="to-an-box"><p class="lbl">Jawaban ananda</p><p>${escapeHtml(s.jawabTeks || '(kosong)')}</p></div>
-            <div class="to-an-box to-an-box--kunci"><p class="lbl">Kunci jawaban</p><p>${escapeHtml(s.kunciTeks || '—')}</p></div>
+          <p class="to-an-soal-preview">${escapeHtml(teks)}</p>
+          <div class="to-an-soal-body">
+            ${s.stimulusHtml || s.stimulus ? `<div class="to-an-bahas" style="margin-bottom:8px;border-style:solid"><p class="lbl">Bacaan / stimulus</p>${s.stimulusHtml ? `<div class="to-an-stim-html">${s.stimulusHtml}</div>` : `<p>${escapeHtml(s.stimulus)}</p>`}</div>` : ''}
+            ${s.gambarDataUrl ? `<div class="to-an-img"><img src="${s.gambarDataUrl}" alt="Gambar soal ${s.no}" loading="lazy"/></div>` : ''}
+            <p class="to-an-teks">${escapeHtml(teks)}</p>
+            <div class="to-an-grid">
+              <div class="to-an-box"><p class="lbl">Jawaban ananda</p><p>${escapeHtml(s.jawabTeks || '(kosong)')}</p></div>
+              <div class="to-an-box to-an-box--kunci"><p class="lbl">Kunci jawaban</p><p>${escapeHtml(s.kunciTeks || '—')}</p></div>
+            </div>
+            ${bahas}
           </div>
-          ${bahas}
         </article>`;
       }
 
@@ -753,7 +773,13 @@
           : '';
         list = peringatan + names.map((nm) => {
           const arr = buckets.get(nm);
-          return `<div class="to-an-materi"><div class="to-an-materi-head"><h5>${escapeHtml(nm)}</h5><span class="cnt">${arr.length} soal</span></div>${arr.map(kartuSoal).join('')}</div>`;
+          return `<div class="to-an-materi is-open" data-an-materi="1">
+            <div class="to-an-materi-head" role="button" tabindex="0" aria-expanded="true" title="Klik untuk buka/tutup kelompok">
+              <h5><span class="chev" aria-hidden="true">▶</span> ${escapeHtml(nm)}</h5>
+              <span class="cnt">${arr.length} soal</span>
+            </div>
+            <div class="to-an-materi-body">${arr.map(kartuSoal).join('')}</div>
+          </div>`;
         }).join('');
       }
 
@@ -780,6 +806,8 @@
           <div class="to-an-tools">
             <button type="button" class="to-an-chip" id="anFilterSemua" aria-pressed="true">Semua</button>
             <button type="button" class="to-an-chip" id="anFilterSalah" aria-pressed="false">Perlu perhatian</button>
+            <button type="button" class="to-an-tools-toggle" id="anBukaSemua" title="Buka semua rincian soal">Buka semua</button>
+            <button type="button" class="to-an-tools-toggle" id="anTutupSemua" title="Tutup semua rincian soal">Tutup semua</button>
           </div>
         </div>
         <div class="to-an-body" id="anBody"><p class="to-an-loading">Memuat analisis…</p></div>
@@ -873,6 +901,55 @@
               tampilAnalisisBody(cacheAnalisis[key]);
             };
           }
+          function setupAnCollapse() {
+            const body = $('anBody');
+            if (!body || body.dataset.anCollapseBound === '1') return;
+            body.dataset.anCollapseBound = '1';
+            body.addEventListener('click', (ev) => {
+              const meta = ev.target.closest('.to-an-soal-meta');
+              if (meta && body.contains(meta)) {
+                const art = meta.closest('.to-an-soal');
+                if (!art) return;
+                art.classList.toggle('is-open');
+                meta.setAttribute('aria-expanded', art.classList.contains('is-open') ? 'true' : 'false');
+                return;
+              }
+              const mhead = ev.target.closest('.to-an-materi-head');
+              if (mhead && body.contains(mhead)) {
+                const box = mhead.closest('.to-an-materi');
+                if (!box) return;
+                box.classList.toggle('is-open');
+                mhead.setAttribute('aria-expanded', box.classList.contains('is-open') ? 'true' : 'false');
+              }
+            });
+            body.addEventListener('keydown', (ev) => {
+              if (ev.key !== 'Enter' && ev.key !== ' ') return;
+              const t = ev.target.closest('.to-an-soal-meta, .to-an-materi-head');
+              if (!t || !body.contains(t)) return;
+              ev.preventDefault();
+              t.click();
+            });
+          }
+          setupAnCollapse();
+          const bukaAll = $('anBukaSemua');
+          const tutupAll = $('anTutupSemua');
+          if (bukaAll) bukaAll.onclick = () => {
+            $('anBody')?.querySelectorAll('.to-an-soal').forEach((el) => {
+              el.classList.add('is-open');
+              el.querySelector('.to-an-soal-meta')?.setAttribute('aria-expanded', 'true');
+            });
+            $('anBody')?.querySelectorAll('.to-an-materi').forEach((el) => {
+              el.classList.add('is-open');
+              el.querySelector('.to-an-materi-head')?.setAttribute('aria-expanded', 'true');
+            });
+          };
+          if (tutupAll) tutupAll.onclick = () => {
+            $('anBody')?.querySelectorAll('.to-an-soal').forEach((el) => {
+              el.classList.remove('is-open');
+              el.querySelector('.to-an-soal-meta')?.setAttribute('aria-expanded', 'false');
+            });
+          };
+
           // Tab mapel: delegasi di blok agar tetap hidup setelah re-render body.
           blok.onclick = (ev) => {
             const tab = ev.target.closest('button.to-an-tab[data-mapel]');
