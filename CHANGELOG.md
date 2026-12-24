@@ -1,3 +1,14 @@
+# Changelog — Portal Orang Tua
+
+## 2026-12-24 — Analisis jawaban Try Out TKA per soal
+
+- Di **Try Out TKA**, bila wali kelas sudah mempublikasikan analisis, muncul blok **Analisis jawaban** di bawah ringkasan tahap.
+- Per soal: jawaban ananda, kunci, status (benar/salah/sebagian), pembahasan (jika ada di bank).
+- Filter **Semua** / **Perlu perhatian**.
+- Data dari `lms_tka_analisis_ortu` (hanya `published`); lewat `loadAnalisisTkaAnak` di `assets/firebase.js`.
+- File: `tryout-tka.html`, `assets/firebase.js`.
+- Deploy: hosting portal-orangtua (setelah rules LMS/analisis di SDM01Penilaian).
+
 ## 2026-12-23j — Hapus catatan kaki di Gambaran nilai akhir
 
 ### Latar

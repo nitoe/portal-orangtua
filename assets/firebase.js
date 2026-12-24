@@ -1492,6 +1492,109 @@ export async function loadTryOutTkaAnak(siswaId, kelas) {
   return { kelas: k, khususKelas6: true, tahapList, top10ByTahap };
 }
 
+
+/**
+ * Snapshot analisis per-soal TKA untuk portal (lms_tka_analisis_ortu).
+ * Hanya mengembalikan dokumen published. Independen dari skor/ranking.
+ * ANTIREGRESI §Tka.AnalisisOrtu (portal).
+ */
+export async function loadAnalisisTkaAnak(siswaId, kelas, tahap) {
+  const k = String(kelas || '').toUpperCase();
+  const th = String(tahap || '');
+  if ((k !== '6A' && k !== '6B') || !siswaId || !th) return null;
+
+  if (DEMO_MODE) {
+    if (th !== 'I') return null;
+    return {
+      id: `${k}_${th}_${siswaId}`,
+      kelas: k,
+      tahap: th,
+      siswaId,
+      siswaNama: 'Ananda Demo',
+      status: 'published',
+      published: true,
+      mapel: {
+        BI: {
+          mapel: 'BI',
+          label: 'Bahasa Indonesia',
+          skor: 16,
+          skorMaks: 20,
+          nilai100: 80,
+          soal: [
+            {
+              no: 1,
+              soalId: 'd1',
+              tipe: 'pg',
+              teksSoal: 'Ide pokok paragraf pertama adalah …',
+              jawabTeks: 'Manfaat membaca setiap hari',
+              kunciTeks: 'Manfaat membaca setiap hari',
+              status: 'benar',
+              skor: 2,
+              skorMaks: 2,
+              pembahasan: 'Ide pokok biasanya terdapat di kalimat utama paragraf.',
+            },
+            {
+              no: 2,
+              soalId: 'd2',
+              tipe: 'pg',
+              teksSoal: 'Sinonim kata «rajin» adalah …',
+              jawabTeks: 'malas',
+              kunciTeks: 'tekun',
+              status: 'salah',
+              skor: 0,
+              skorMaks: 2,
+              pembahasan: 'Rajin dan tekun memiliki makna yang dekat.',
+            },
+          ],
+        },
+        MTK: {
+          mapel: 'MTK',
+          label: 'Matematika',
+          skor: 18,
+          skorMaks: 20,
+          nilai100: 90,
+          soal: [
+            {
+              no: 1,
+              soalId: 'm1',
+              tipe: 'pg',
+              teksSoal: 'Hasil dari 12 × 8 adalah …',
+              jawabTeks: '96',
+              kunciTeks: '96',
+              status: 'benar',
+              skor: 2,
+              skorMaks: 2,
+            },
+          ],
+        },
+      },
+    };
+  }
+
+  const { db, fsMod } = window.__fb;
+  const id = `${k}_${th}_${siswaId}`;
+  try {
+    const snap = await fsMod.getDoc(fsMod.doc(db, 'lms_tka_analisis_ortu', id));
+    if (!snap.exists()) return null;
+    const d = snap.data() || {};
+    if (d.published !== true && d.status !== 'published') return null;
+    return {
+      id: snap.id,
+      kelas: String(d.kelas || k),
+      tahap: d.tahap || th,
+      siswaId: String(d.siswaId || siswaId),
+      siswaNama: String(d.siswaNama || ''),
+      status: 'published',
+      published: true,
+      mapel: d.mapel && typeof d.mapel === 'object' ? d.mapel : {},
+      catatanGuru: typeof d.catatanGuru === 'string' ? d.catatanGuru : '',
+    };
+  } catch (e) {
+    console.warn('loadAnalisisTkaAnak', id, e);
+    return null;
+  }
+}
+
 export function isKelasEnamTka(kelas) {
   const k = String(kelas || '').toUpperCase();
   return k === '6A' || k === '6B';

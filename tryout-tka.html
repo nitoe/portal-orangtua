@@ -168,6 +168,46 @@
     .to-wait a:hover{background:var(--muh-100)}
     .to-footer{margin:14px 0 24px;font-size:12px;color:var(--muted);line-height:1.5;text-align:center}
     @media(prefers-reduced-motion:reduce){.to-tile,.to-det>summary .chev,.to-top>summary .chev{transition:none}.to-tile:hover{transform:none}}
+
+    /* Analisis per-soal ortu */
+    .to-an{margin-top:16px;border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--surface)}
+    .to-an-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:12px 14px;background:var(--surface-2);border-bottom:1px solid var(--border)}
+    .to-an-head h3{margin:0;font-size:15px;font-weight:800;color:var(--ink);letter-spacing:-.01em}
+    .to-an-head p{margin:2px 0 0;font-size:12px;color:var(--muted)}
+    .to-an-tools{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+    .to-an-chip{border:1px solid var(--border);background:#fff;border-radius:999px;padding:4px 10px;font-size:11px;font-weight:700;color:#475569;cursor:pointer}
+    .to-an-chip[aria-pressed="true"]{background:var(--muh-600);color:#fff;border-color:var(--muh-600)}
+    .to-an-body{padding:12px 14px 14px}
+    .to-an-mapel{margin-bottom:16px}
+    .to-an-mapel:last-child{margin-bottom:0}
+    .to-an-mapel-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px;margin-bottom:10px;padding:10px 12px;border-radius:12px;background:linear-gradient(135deg,var(--muh-50),#fff 80%);border:1px solid var(--muh-200)}
+    .to-an-mapel-head h4{margin:0;font-size:13px;font-weight:800;color:var(--muh-800)}
+    .to-an-mapel-head .sk{font-size:18px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--muh-700)}
+    .to-an-mapel-head .sk small{font-size:11px;font-weight:600;color:var(--muted)}
+    .to-an-soal{border:1px solid var(--border);border-left-width:4px;border-radius:12px;padding:11px 12px;margin-bottom:8px;background:#fff}
+    .to-an-soal--benar{border-left-color:#10b981}
+    .to-an-soal--salah{border-left-color:#ef4444}
+    .to-an-soal--sebagian{border-left-color:#f59e0b}
+    .to-an-soal--kosong,.to-an-soal--manual{border-left-color:#94a3b8}
+    .to-an-soal-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:6px}
+    .to-an-soal-meta .no{font-size:11px;font-weight:800;color:#64748b}
+    .to-an-badge{display:inline-flex;align-items:center;border-radius:999px;padding:2px 8px;font-size:10.5px;font-weight:800}
+    .to-an-badge--benar{background:#ecfdf5;color:#065f46}
+    .to-an-badge--salah{background:#fef2f2;color:#991b1b}
+    .to-an-badge--sebagian{background:#fffbeb;color:#92400e}
+    .to-an-badge--kosong,.to-an-badge--manual{background:#f1f5f9;color:#475569}
+    .to-an-teks{font-size:13.5px;line-height:1.5;color:var(--ink);margin:0 0 8px}
+    .to-an-grid{display:grid;gap:8px;grid-template-columns:1fr}
+    @media(min-width:560px){.to-an-grid{grid-template-columns:1fr 1fr}}
+    .to-an-box{border-radius:10px;padding:8px 10px;background:#f8fafc;border:1px solid #e2e8f0}
+    .to-an-box--kunci{background:#eff0fa;border-color:#c7cbe8}
+    .to-an-box .lbl{font-size:10px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:#64748b;margin:0 0 2px}
+    .to-an-box p{margin:0;font-size:13px;line-height:1.45;color:var(--ink);white-space:pre-wrap;overflow-wrap:anywhere}
+    .to-an-bahas{margin-top:8px;padding:8px 10px;border-radius:10px;border:1px dashed #cbd5e1;background:#fafbfc}
+    .to-an-bahas .lbl{font-size:10px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:#64748b;margin:0 0 2px}
+    .to-an-bahas p{margin:0;font-size:13px;line-height:1.5;color:#334155;white-space:pre-wrap}
+    .to-an-kosong{font-size:13px;color:var(--muted);text-align:center;padding:16px 8px}
+    .to-an-loading{font-size:13px;color:var(--muted);padding:8px 0}
 </style>
 </head>
 <body>
@@ -262,7 +302,7 @@
   </nav>
   </div>
   <script type="module">
-    import { currentSession, logout, loadSiswaByIds, loadTryOutTkaAnak } from './assets/firebase.js?v=20261127d';
+    import { currentSession, logout, loadSiswaByIds, loadTryOutTkaAnak, loadAnalisisTkaAnak } from './assets/firebase.js?v=20261224a';
     import { applyTkaVisibility } from './assets/shell-nav.js?v=20261210c';
     const $ = (id) => document.getElementById(id);
     const LABEL = { BI: 'Bahasa Indonesia', MTK: 'Matematika', IPA: 'IPA' };
@@ -530,6 +570,72 @@
         ${legenda}
         ${catatan}
         ${topHtml}
+        ${blokAnalisisShell()}
+      </section>`;
+    }
+
+    
+    const LABEL_STATUS_AN = {
+      benar: 'Benar', salah: 'Salah', sebagian: 'Sebagian', kosong: 'Tidak dijawab', manual: 'Dinilai manual',
+    };
+    const URUT_MAPEL_AN = ['BI', 'MTK', 'IPA'];
+
+    function htmlAnalisisOrtu(dok, filterSalah) {
+      if (!dok || !dok.mapel) return `<p class="to-an-kosong">Analisis jawaban belum dibuka oleh wali kelas.</p>`;
+      const mapels = URUT_MAPEL_AN.map((k) => dok.mapel[k]).filter((m) => m && Array.isArray(m.soal));
+      if (!mapels.length) return `<p class="to-an-kosong">Analisis jawaban belum dibuka oleh wali kelas.</p>`;
+      return mapels.map((m) => {
+        let soal = m.soal || [];
+        if (filterSalah) soal = soal.filter((s) => s.status === 'salah' || s.status === 'sebagian' || s.status === 'kosong');
+        const benar = (m.soal || []).filter((s) => s.status === 'benar').length;
+        const total = (m.soal || []).length;
+        const nilai = m.nilai100 != null ? m.nilai100 : '—';
+        const list = soal.length
+          ? soal.map((s) => {
+              const st = s.status || 'kosong';
+              const cls = `to-an-soal to-an-soal--${st}`;
+              const bahas = s.pembahasan
+                ? `<div class="to-an-bahas"><p class="lbl">Pembahasan</p><p>${escapeHtml(s.pembahasan)}</p></div>`
+                : '';
+              return `<article class="${cls}">
+                <div class="to-an-soal-meta">
+                  <span class="no">No. ${Number(s.no) || '—'}</span>
+                  <span class="to-an-badge to-an-badge--${st}">${LABEL_STATUS_AN[st] || st}</span>
+                  <span class="no" style="margin-left:auto">${Number(s.skor) || 0}/${Number(s.skorMaks) || 0}</span>
+                </div>
+                <p class="to-an-teks">${escapeHtml(s.teksSoal || '(tanpa teks)')}</p>
+                <div class="to-an-grid">
+                  <div class="to-an-box"><p class="lbl">Jawaban ananda</p><p>${escapeHtml(s.jawabTeks || '(kosong)')}</p></div>
+                  <div class="to-an-box to-an-box--kunci"><p class="lbl">Kunci jawaban</p><p>${escapeHtml(s.kunciTeks || '—')}</p></div>
+                </div>
+                ${bahas}
+              </article>`;
+            }).join('')
+          : `<p class="to-an-kosong">${filterSalah ? 'Tidak ada soal yang perlu perhatian pada mapel ini.' : 'Belum ada soal.'}</p>`;
+        return `<div class="to-an-mapel" data-mapel="${escapeHtml(m.mapel || '')}">
+          <div class="to-an-mapel-head">
+            <div><h4>${escapeHtml(m.label || m.mapel || '')}</h4>
+              <span style="font-size:11px;color:var(--muted)">${benar}/${total} benar</span></div>
+            <div class="sk">${escapeHtml(String(nilai))}<small> /100</small></div>
+          </div>
+          ${list}
+        </div>`;
+      }).join('');
+    }
+
+    function blokAnalisisShell() {
+      return `<section class="to-an" id="blokAnalisisOrtu" hidden>
+        <div class="to-an-head">
+          <div>
+            <h3>Analisis jawaban</h3>
+            <p>Jawaban ananda, kunci, dan pembahasan per soal (jika disediakan guru).</p>
+          </div>
+          <div class="to-an-tools">
+            <button type="button" class="to-an-chip" id="anFilterSemua" aria-pressed="true">Semua</button>
+            <button type="button" class="to-an-chip" id="anFilterSalah" aria-pressed="false">Perlu perhatian</button>
+          </div>
+        </div>
+        <div class="to-an-body" id="anBody"><p class="to-an-loading">Memuat analisis…</p></div>
       </section>`;
     }
 
@@ -564,12 +670,58 @@
         return;
       }
 
+      let cacheAnalisis = {};
+      let filterSalahAn = false;
+
+      async function muatDanTampilAnalisis() {
+        const t = list[pilih];
+        const blok = $('blokAnalisisOrtu');
+        const body = $('anBody');
+        if (!t || !blok || !body) return;
+        const key = t.tahap;
+        body.innerHTML = '<p class="to-an-loading">Memuat analisis…</p>';
+        blok.hidden = false;
+        try {
+          if (!cacheAnalisis[key]) {
+            cacheAnalisis[key] = await loadAnalisisTkaAnak(anak.id, anak.kelas, t.tahap);
+          }
+          const dok = cacheAnalisis[key];
+          if (!dok) {
+            blok.hidden = true;
+            body.innerHTML = '';
+            return;
+          }
+          body.innerHTML = htmlAnalisisOrtu(dok, filterSalahAn);
+          const bAll = $('anFilterSemua');
+          const bSal = $('anFilterSalah');
+          if (bAll && bSal) {
+            bAll.onclick = () => {
+              filterSalahAn = false;
+              bAll.setAttribute('aria-pressed', 'true');
+              bSal.setAttribute('aria-pressed', 'false');
+              body.innerHTML = htmlAnalisisOrtu(cacheAnalisis[key], false);
+            };
+            bSal.onclick = () => {
+              filterSalahAn = true;
+              bAll.setAttribute('aria-pressed', 'false');
+              bSal.setAttribute('aria-pressed', 'true');
+              body.innerHTML = htmlAnalisisOrtu(cacheAnalisis[key], true);
+            };
+          }
+        } catch (e) {
+          console.warn(e);
+          blok.hidden = true;
+        }
+      }
+
       const gambar = () => {
+        filterSalahAn = false;
         $('mainContent').innerHTML = head + `
           <div class="to-sec-head"><h3 class="to-sec-label">Jalur Try Out</h3><p class="to-sec-hint">Pilih tahap untuk melihat rincian</p></div>
           ${jalurTahap(list, pilih)}
           ${panelTahap(anak, data, list, pilih)}
           <p class="to-footer">Snapshot dari wali kelas. Bukan rapor semester. Sebaran capaian tampil bila kuis dikerjakan lewat LMS.</p>`;
+        void muatDanTampilAnalisis();
       };
       gambar();
 
