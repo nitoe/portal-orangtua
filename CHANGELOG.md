@@ -1,5 +1,12 @@
 # Changelog — Portal Orang Tua
 
+## 2026-12-24d — Analisis TKA: lipat/buka hanya kelompok materi/dimensi
+
+- Koreksi: rincian **per soal selalu tampil** (stimulus, teks, jawaban, kunci, pembahasan).
+- Fitur buka/tutup hanya pada **kelompok materi/dimensi** (elemen).
+- Tombol «Buka semua» / «Tutup semua» hanya mengatur kelompok materi.
+- File: `tryout-tka.html`.
+
 ## 2026-12-24c — Analisis: selalu tampilkan header materi + peringatan tanpa label
 
 - Header dimensi/elemen selalu ditampilkan (termasuk «Lainnya / belum dilabeli»).

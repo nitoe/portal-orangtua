@@ -1,3 +1,11 @@
+
+## § Analisis TKA — lipat hanya materi/dimensi (2026-12-24d)
+
+- **Jangan** mengembalikan collapse per soal (`.to-an-soal` + `is-open` + preview 2 baris).
+- Collapse hanya `.to-an-materi` / `.to-an-materi-head`.
+- `setupAnCollapse` dan Buka/Tutup semua hanya menyentuh kelompok materi.
+- Rincian setiap butir soal selalu tampil di portal orang tua.
+
 ## §CapaianRapor.BarsTanpaCatatanKaki (2026-12-23j)
 
 1. Di bawah grafik «Gambaran nilai akhir» **jangan** menampilkan catatan «Urut dari nilai tertinggi…» / «Hanya nilai ananda…».

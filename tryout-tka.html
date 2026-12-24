@@ -208,14 +208,9 @@
     .to-an-soal--salah{border-left-color:#ef4444}
     .to-an-soal--sebagian{border-left-color:#f59e0b}
     .to-an-soal--kosong,.to-an-soal--manual{border-left-color:#94a3b8}
-    .to-an-soal-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:0;cursor:pointer;user-select:none}
+    .to-an-soal-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:0}
     .to-an-soal-meta .no{font-size:11px;font-weight:800;color:#64748b}
-    .to-an-soal-meta .chev{margin-left:4px;font-size:10px;color:#94a3b8;transition:transform .15s ease}
-    .to-an-soal.is-open .to-an-soal-meta .chev{transform:rotate(90deg)}
-    .to-an-soal-body{display:none;margin-top:8px}
-    .to-an-soal.is-open .to-an-soal-body{display:block}
-    .to-an-soal-preview{margin:6px 0 0;font-size:12.5px;line-height:1.45;color:#64748b;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-    .to-an-soal.is-open .to-an-soal-preview{display:none}
+    .to-an-soal-body{margin-top:8px}
     .to-an-materi-head{cursor:pointer;user-select:none}
     .to-an-materi-head .chev{font-size:10px;color:#94a3b8;margin-right:4px;display:inline-block;transition:transform .15s ease}
     .to-an-materi.is-open .to-an-materi-head .chev{transform:rotate(90deg)}
@@ -713,21 +708,18 @@
 
       function kartuSoal(s) {
         const st = s.status || 'kosong';
-        // Salah/sebagian/kosong: buka default agar fokus perbaikan; benar: tertutup.
-        const buka = st === 'salah' || st === 'sebagian' || st === 'kosong';
-        const cls = `to-an-soal to-an-soal--${st}${buka ? ' is-open' : ''}`;
+        // Rincian per soal selalu tampil. Lipat/buka hanya untuk kelompok materi/dimensi.
+        const cls = `to-an-soal to-an-soal--${st}`;
         const bahas = s.pembahasan
           ? `<div class="to-an-bahas"><p class="lbl">Pembahasan</p><p>${escapeHtml(s.pembahasan)}</p></div>`
           : '';
         const teks = s.teksSoal || '(tanpa teks)';
         return `<article class="${cls}" data-an-soal="1">
-          <div class="to-an-soal-meta" role="button" tabindex="0" aria-expanded="${buka ? 'true' : 'false'}" title="Klik untuk buka/tutup rincian">
-            <span class="chev" aria-hidden="true">▶</span>
+          <div class="to-an-soal-meta">
             <span class="no">No. ${Number(s.no) || '—'}</span>
             <span class="to-an-badge to-an-badge--${st}">${LABEL_STATUS_AN[st] || st}</span>
             <span class="no" style="margin-left:auto">${Number(s.skor) || 0}/${Number(s.skorMaks) || 0}</span>
           </div>
-          <p class="to-an-soal-preview">${escapeHtml(teks)}</p>
           <div class="to-an-soal-body">
             ${s.stimulusHtml || s.stimulus ? `<div class="to-an-bahas" style="margin-bottom:8px;border-style:solid"><p class="lbl">Bacaan / stimulus</p>${s.stimulusHtml ? `<div class="to-an-stim-html">${s.stimulusHtml}</div>` : `<p>${escapeHtml(s.stimulus)}</p>`}</div>` : ''}
             ${s.gambarDataUrl ? `<div class="to-an-img"><img src="${s.gambarDataUrl}" alt="Gambar soal ${s.no}" loading="lazy"/></div>` : ''}
@@ -806,8 +798,8 @@
           <div class="to-an-tools">
             <button type="button" class="to-an-chip" id="anFilterSemua" aria-pressed="true">Semua</button>
             <button type="button" class="to-an-chip" id="anFilterSalah" aria-pressed="false">Perlu perhatian</button>
-            <button type="button" class="to-an-tools-toggle" id="anBukaSemua" title="Buka semua rincian soal">Buka semua</button>
-            <button type="button" class="to-an-tools-toggle" id="anTutupSemua" title="Tutup semua rincian soal">Tutup semua</button>
+            <button type="button" class="to-an-tools-toggle" id="anBukaSemua" title="Buka semua kelompok materi/dimensi">Buka semua</button>
+            <button type="button" class="to-an-tools-toggle" id="anTutupSemua" title="Tutup semua kelompok materi/dimensi">Tutup semua</button>
           </div>
         </div>
         <div class="to-an-body" id="anBody"><p class="to-an-loading">Memuat analisis…</p></div>
@@ -905,15 +897,8 @@
             const body = $('anBody');
             if (!body || body.dataset.anCollapseBound === '1') return;
             body.dataset.anCollapseBound = '1';
+            // Hanya kelompok materi/dimensi yang bisa dilipat; rincian per soal selalu tampil.
             body.addEventListener('click', (ev) => {
-              const meta = ev.target.closest('.to-an-soal-meta');
-              if (meta && body.contains(meta)) {
-                const art = meta.closest('.to-an-soal');
-                if (!art) return;
-                art.classList.toggle('is-open');
-                meta.setAttribute('aria-expanded', art.classList.contains('is-open') ? 'true' : 'false');
-                return;
-              }
               const mhead = ev.target.closest('.to-an-materi-head');
               if (mhead && body.contains(mhead)) {
                 const box = mhead.closest('.to-an-materi');
@@ -924,7 +909,7 @@
             });
             body.addEventListener('keydown', (ev) => {
               if (ev.key !== 'Enter' && ev.key !== ' ') return;
-              const t = ev.target.closest('.to-an-soal-meta, .to-an-materi-head');
+              const t = ev.target.closest('.to-an-materi-head');
               if (!t || !body.contains(t)) return;
               ev.preventDefault();
               t.click();
@@ -934,19 +919,15 @@
           const bukaAll = $('anBukaSemua');
           const tutupAll = $('anTutupSemua');
           if (bukaAll) bukaAll.onclick = () => {
-            $('anBody')?.querySelectorAll('.to-an-soal').forEach((el) => {
-              el.classList.add('is-open');
-              el.querySelector('.to-an-soal-meta')?.setAttribute('aria-expanded', 'true');
-            });
             $('anBody')?.querySelectorAll('.to-an-materi').forEach((el) => {
               el.classList.add('is-open');
               el.querySelector('.to-an-materi-head')?.setAttribute('aria-expanded', 'true');
             });
           };
           if (tutupAll) tutupAll.onclick = () => {
-            $('anBody')?.querySelectorAll('.to-an-soal').forEach((el) => {
+            $('anBody')?.querySelectorAll('.to-an-materi').forEach((el) => {
               el.classList.remove('is-open');
-              el.querySelector('.to-an-soal-meta')?.setAttribute('aria-expanded', 'false');
+              el.querySelector('.to-an-materi-head')?.setAttribute('aria-expanded', 'false');
             });
           };
 
