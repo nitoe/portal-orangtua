@@ -197,6 +197,13 @@
     .to-an-badge--sebagian{background:#fffbeb;color:#92400e}
     .to-an-badge--kosong,.to-an-badge--manual{background:#f1f5f9;color:#475569}
     .to-an-teks{font-size:13.5px;line-height:1.5;color:var(--ink);margin:0 0 8px}
+    .to-an-stim-html{font-size:13.5px;line-height:1.5;color:var(--ink)}
+    .to-an-stim-html table{width:100%;border-collapse:collapse;margin:6px 0;font-size:12.5px}
+    .to-an-stim-html th,.to-an-stim-html td{border:1px solid #cbd5e1;padding:4px 6px;text-align:left}
+    .to-an-stim-html th{background:#f1f5f9;font-weight:600}
+    .to-an-stim-html img{max-width:100%;max-height:220px;border-radius:8px;margin:6px 0}
+    .to-an-img{margin:0 0 8px}
+    .to-an-img img{max-width:100%;max-height:240px;border-radius:10px;border:1px solid #e2e8f0;object-fit:contain}
     .to-an-grid{display:grid;gap:8px;grid-template-columns:1fr}
     @media(min-width:560px){.to-an-grid{grid-template-columns:1fr 1fr}}
     .to-an-box{border-radius:10px;padding:8px 10px;background:#f8fafc;border:1px solid #e2e8f0}
@@ -603,7 +610,8 @@
                   <span class="to-an-badge to-an-badge--${st}">${LABEL_STATUS_AN[st] || st}</span>
                   <span class="no" style="margin-left:auto">${Number(s.skor) || 0}/${Number(s.skorMaks) || 0}</span>
                 </div>
-                ${s.stimulus ? `<div class="to-an-bahas" style="margin-bottom:8px;border-style:solid"><p class="lbl">Bacaan / stimulus</p><p>${escapeHtml(s.stimulus)}</p></div>` : ''}
+                ${s.stimulusHtml || s.stimulus ? `<div class="to-an-bahas" style="margin-bottom:8px;border-style:solid"><p class="lbl">Bacaan / stimulus</p>${s.stimulusHtml ? `<div class="to-an-stim-html">${s.stimulusHtml}</div>` : `<p>${escapeHtml(s.stimulus)}</p>`}</div>` : ''}
+                ${s.gambarDataUrl ? `<div class="to-an-img"><img src="${s.gambarDataUrl}" alt="Gambar soal ${s.no}" loading="lazy"/></div>` : ''}
                 <p class="to-an-teks">${escapeHtml(s.teksSoal || '(tanpa teks)')}</p>
                 <div class="to-an-grid">
                   <div class="to-an-box"><p class="lbl">Jawaban ananda</p><p>${escapeHtml(s.jawabTeks || '(kosong)')}</p></div>

@@ -1,5 +1,10 @@
 # Changelog — Portal Orang Tua
 
+## 2026-12-24f — Analisis TKA: tabel stimulus + gambar soal
+
+- Render `stimulusHtml` (tabel) dan `gambarDataUrl` di blok analisis jawaban.
+- File: `tryout-tka.html`.
+
 ## 2026-12-24e — Analisis TKA: tampilkan bacaan/stimulus
 
 - Blok analisis jawaban menampilkan **Bacaan / stimulus** di atas teks soal bila ada di snapshot.
