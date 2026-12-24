@@ -1,5 +1,11 @@
 # Changelog — Portal Orang Tua
 
+## 2026-12-24c — Analisis: selalu tampilkan header materi + peringatan tanpa label
+
+- Header dimensi/elemen selalu ditampilkan (termasuk «Lainnya / belum dilabeli»).
+- Peringatan kuning jika snapshot belum memuat materi — minta publish ulang dari LMS setelah label paket/soal lengkap.
+- File: `tryout-tka.html`.
+
 ## 2026-12-24b — Analisis TKA: sub-kelompok materi dalam tab mapel
 
 - Di dalam tab BI/MTK/IPA, soal dikelompokkan menurut `tipeMateri` (dimensi/elemen).
