@@ -1,5 +1,10 @@
 # Changelog — Portal Orang Tua
 
+## 2026-12-24 — Analisis TKA: teks soal multi-baris (pre-wrap)
+
+- `.to-an-teks` memakai `white-space: pre-wrap` agar pernyataan BS / opsi dari snapshot LMS tampil per baris.
+- Deploy hosting portal setelah LMS publish analisis versi teks lengkap.
+
 ## 2026-12-24f — Analisis TKA: tabel stimulus + gambar soal
 
 - Render `stimulusHtml` (tabel) dan `gambarDataUrl` di blok analisis jawaban.
