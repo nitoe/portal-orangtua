@@ -1,4 +1,12 @@
 
+
+## § Try Out TKA — grafik perkembangan (2026-12-24e)
+
+- Grafik tren hanya **BI + MTK**, tahap **I–III**. Jangan menambahkan IPA ke seri garis utama.
+- Hanya tahap **published** yang masuk titik data.
+- Mode dimensi: jika `sebaran.materi` kosong, tampilkan pesan — jangan menyembunyikan blok chart tanpa penjelasan.
+- `setupPerkembangan` dipanggil setiap `gambar()` agar filter tidak mengikat DOM lama.
+
 ## § Analisis TKA — lipat hanya materi/dimensi (2026-12-24d)
 
 - **Jangan** mengembalikan collapse per soal (`.to-an-soal` + `is-open` + preview 2 baris).

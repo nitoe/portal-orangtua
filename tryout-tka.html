@@ -242,6 +242,40 @@
     .to-an-bahas p{margin:0;font-size:13px;line-height:1.5;color:#334155;white-space:pre-wrap}
     .to-an-kosong{font-size:13px;color:var(--muted);text-align:center;padding:16px 8px}
     .to-an-loading{font-size:13px;color:var(--muted);padding:8px 0}
+
+    /* —— Grafik perkembangan Try Out I–III —— */
+    .to-prog{margin:18px 0 8px;padding:16px 16px 14px;border-radius:16px;border:1px solid var(--border);background:var(--surface);box-shadow:0 1px 0 rgba(15,23,42,.04)}
+    .to-prog-head{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:10px;margin:0 0 12px}
+    .to-prog-head h3{margin:0;font-size:16px;font-weight:800;letter-spacing:-.02em;color:var(--ink)}
+    .to-prog-head p{margin:4px 0 0;font-size:12.5px;color:var(--muted);line-height:1.45;max-width:42rem}
+    .to-prog-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px}
+    .to-prog-group{display:inline-flex;flex-wrap:wrap;gap:6px;align-items:center;padding:4px;border-radius:12px;background:#f8fafc;border:1px solid #e2e8f0}
+    .to-prog-group-lbl{font-size:10.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#64748b;padding:0 6px}
+    .to-prog-chip{border:1px solid transparent;background:#fff;border-radius:999px;padding:5px 11px;font-size:12px;font-weight:700;color:#475569;cursor:pointer}
+    .to-prog-chip:hover{border-color:#cbd5e1}
+    .to-prog-chip[aria-pressed="true"]{background:#313083;color:#fff;border-color:#313083}
+    .to-prog-chip--bi[aria-pressed="true"]{background:#1d4ed8;border-color:#1d4ed8}
+    .to-prog-chip--mtk[aria-pressed="true"]{background:#0f766e;border-color:#0f766e}
+    .to-prog-dims{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+    .to-prog-dim{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;color:#334155;background:#f1f5f9;border:1px solid #e2e8f0;border-radius:999px;padding:4px 10px;cursor:pointer;user-select:none}
+    .to-prog-dim input{margin:0;accent-color:#313083}
+    .to-prog-dim.is-off{opacity:.45;text-decoration:line-through}
+    .to-prog-chart-wrap{position:relative;width:100%;min-height:220px;border-radius:12px;background:linear-gradient(180deg,#fafbfd 0%,#fff 100%);border:1px solid #e8edf5;overflow:hidden}
+    .to-prog-chart-wrap svg{display:block;width:100%;height:auto;max-height:280px}
+    .to-prog-tip{position:absolute;pointer-events:none;z-index:5;min-width:120px;max-width:220px;padding:8px 10px;border-radius:10px;background:#0f172a;color:#f8fafc;font-size:11.5px;line-height:1.4;box-shadow:0 8px 24px rgba(15,23,42,.25);opacity:0;transform:translate(-50%,-110%);transition:opacity .12s}
+    .to-prog-tip.is-on{opacity:1}
+    .to-prog-tip strong{display:block;font-size:12px;margin-bottom:2px}
+    .to-prog-legend{display:flex;flex-wrap:wrap;gap:10px 14px;margin:10px 0 4px;font-size:12px;font-weight:600;color:#475569}
+    .to-prog-leg{display:inline-flex;align-items:center;gap:6px;cursor:pointer;user-select:none}
+    .to-prog-leg.is-off{opacity:.4}
+    .to-prog-swatch{width:14px;height:3px;border-radius:2px;background:currentColor}
+    .to-prog-note{margin:8px 0 0;font-size:11.5px;color:var(--muted);line-height:1.45}
+    .to-prog-empty{padding:28px 12px;text-align:center;font-size:13px;color:var(--muted)}
+    .to-prog-table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:10px}
+    .to-prog-table th,.to-prog-table td{padding:6px 8px;border-bottom:1px solid #e2e8f0;text-align:center}
+    .to-prog-table th{font-size:11px;font-weight:800;color:#64748b;text-transform:uppercase;letter-spacing:.03em;background:#f8fafc}
+    .to-prog-table td:first-child,.to-prog-table th:first-child{text-align:left}
+    .to-prog-table .na{color:#94a3b8}
 </style>
 </head>
 <body>
@@ -362,6 +396,315 @@
       if (!nilai || typeof nilai !== 'object') return false;
       return ['BI','MTK','IPA'].some((k) => nilai[k] != null && !Number.isNaN(Number(nilai[k])));
     }
+
+    /** Try Out yang dipakai tren perkembangan (I–III). IPA tidak masuk tren (hanya tahap II). */
+    const TAHAP_PROGRES = ['I', 'II', 'III'];
+    const WARNA_PROGRES = {
+      BI: '#1d4ed8',
+      MTK: '#0f766e',
+      dim0: '#7c3aed',
+      dim1: '#db2777',
+      dim2: '#ea580c',
+      dim3: '#0891b2',
+      dim4: '#4f46e5',
+      dim5: '#65a30d',
+    };
+
+    function tahapProgresTersedia(list) {
+      return (list || []).filter((t) => t && TAHAP_PROGRES.includes(t.tahap) && t.published && punyaNilai(t.nilai));
+    }
+
+    function kumpulkanDimensiProgres(list, mapelKey) {
+      const names = new Map();
+      for (const t of tahapProgresTersedia(list)) {
+        const seb = t.sebaran && t.sebaran[mapelKey];
+        const arr = (seb && seb.materi) || [];
+        for (const b of arr) {
+          const nm = (b && (b.nama || b.key)) ? String(b.nama || b.key) : '';
+          if (!nm) continue;
+          if (!names.has(nm)) names.set(nm, b.key || nm);
+        }
+      }
+      return [...names.entries()].map(([nama, key]) => ({ nama, key }));
+    }
+
+    function nilaiDimensiTahap(t, mapelKey, dimNama) {
+      const seb = t.sebaran && t.sebaran[mapelKey];
+      const arr = (seb && seb.materi) || [];
+      const hit = arr.find((b) => String(b.nama || b.key) === dimNama);
+      if (!hit) return null;
+      const p = hit.persen != null ? Number(hit.persen) : null;
+      return p != null && !Number.isNaN(p) ? p : null;
+    }
+
+    /**
+     * Gambar line chart SVG interaktif.
+     * series: [{ id, label, color, points: [{ tahap, xLabel, y }] }]  y null = gap
+     */
+    function gambarSvgProgres(container, series, opsi) {
+      const el = typeof container === 'string' ? $(container) : container;
+      if (!el) return;
+      const stages = (opsi && opsi.stages) || TAHAP_PROGRES;
+      const W = 640, H = 240;
+      const pad = { t: 18, r: 16, b: 36, l: 36 };
+      const iw = W - pad.l - pad.r;
+      const ih = H - pad.t - pad.b;
+      const xAt = (i) => pad.l + (stages.length <= 1 ? iw / 2 : (i / (stages.length - 1)) * iw);
+      const yAt = (v) => pad.t + ih - (Math.max(0, Math.min(100, v)) / 100) * ih;
+
+      let maxY = 100, minY = 0;
+      // fixed 0–100 scale for scores
+
+      let grid = '';
+      for (let g = 0; g <= 4; g++) {
+        const v = g * 25;
+        const y = yAt(v);
+        grid += `<line x1="${pad.l}" y1="${y}" x2="${W - pad.r}" y2="${y}" stroke="#e2e8f0" stroke-width="1"/>`;
+        grid += `<text x="${pad.l - 6}" y="${y + 3}" text-anchor="end" font-size="10" fill="#94a3b8">${v}</text>`;
+      }
+      let xLabels = '';
+      stages.forEach((st, i) => {
+        xLabels += `<text x="${xAt(i)}" y="${H - 12}" text-anchor="middle" font-size="11" font-weight="700" fill="#64748b">TO ${st}</text>`;
+      });
+
+      const tipId = (opsi && opsi.tipId) || 'progTip';
+      let paths = '';
+      series.forEach((s) => {
+        if (s.hidden) return;
+        const pts = stages.map((st, i) => {
+          const p = (s.points || []).find((x) => x.tahap === st);
+          const y = p && p.y != null && !Number.isNaN(Number(p.y)) ? Number(p.y) : null;
+          return { i, st, y };
+        });
+        // polyline segments skipping nulls
+        let d = '';
+        let started = false;
+        pts.forEach((p) => {
+          if (p.y == null) { started = false; return; }
+          const cmd = started ? 'L' : 'M';
+          d += `${cmd}${xAt(p.i)},${yAt(p.y)} `;
+          started = true;
+        });
+        if (d) {
+          paths += `<path d="${d.trim()}" fill="none" stroke="${s.color}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>`;
+        }
+        pts.forEach((p) => {
+          if (p.y == null) return;
+          const cx = xAt(p.i), cy = yAt(p.y);
+          paths += `<circle class="prog-pt" data-sid="${escapeHtml(s.id)}" data-label="${escapeHtml(s.label)}" data-tahap="${p.st}" data-y="${p.y}" cx="${cx}" cy="${cy}" r="5" fill="#fff" stroke="${s.color}" stroke-width="2.5" style="cursor:pointer"/>`;
+        });
+      });
+
+      el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Grafik perkembangan Try Out">
+        <rect x="0" y="0" width="${W}" height="${H}" fill="transparent"/>
+        ${grid}${paths}${xLabels}
+      </svg>
+      <div class="to-prog-tip" id="${tipId}" role="tooltip"></div>`;
+
+      const tip = el.querySelector('#' + tipId) || el.querySelector('.to-prog-tip');
+      el.querySelectorAll('.prog-pt').forEach((c) => {
+        c.addEventListener('mouseenter', (ev) => {
+          const t = ev.currentTarget;
+          const r = el.getBoundingClientRect();
+          const cr = t.getBoundingClientRect();
+          if (!tip) return;
+          tip.innerHTML = `<strong>${t.dataset.label}</strong>Try Out ${t.dataset.tahap}: <b>${Number(t.dataset.y).toFixed(Number(t.dataset.y) % 1 ? 1 : 0)}</b>`;
+          tip.classList.add('is-on');
+          tip.style.left = (cr.left - r.left + cr.width / 2) + 'px';
+          tip.style.top = (cr.top - r.top) + 'px';
+        });
+        c.addEventListener('mouseleave', () => { if (tip) tip.classList.remove('is-on'); });
+      });
+    }
+
+    function htmlBlokPerkembangan(list) {
+      const tersedia = tahapProgresTersedia(list);
+      if (!tersedia.length) {
+        return `<section class="to-prog" id="blokPerkembangan">
+          <div class="to-prog-head"><div><h3>Perkembangan Try Out</h3>
+          <p>Grafik interaktif nilai BI &amp; Matematika lintas Try Out I–III (IPA tidak disertakan).</p></div></div>
+          <p class="to-prog-empty">Belum ada tahap I–III yang dibuka dengan nilai ananda. Setelah wali kelas mempublikasikan, grafik akan muncul di sini.</p>
+        </section>`;
+      }
+      return `<section class="to-prog" id="blokPerkembangan">
+        <div class="to-prog-head">
+          <div>
+            <h3>Perkembangan Try Out</h3>
+            <p>Tren nilai ananda pada Try Out I–III. Saring per mapel atau per dimensi/materi untuk melihat fokus mana yang perlu dibimbing di rumah.</p>
+          </div>
+        </div>
+        <div class="to-prog-tools">
+          <div class="to-prog-group" role="group" aria-label="Mode grafik">
+            <span class="to-prog-group-lbl">Tampilan</span>
+            <button type="button" class="to-prog-chip" data-prog-mode="nilai" aria-pressed="true">Nilai mapel</button>
+            <button type="button" class="to-prog-chip" data-prog-mode="dimensi" aria-pressed="false">Per dimensi</button>
+          </div>
+          <div class="to-prog-group" role="group" aria-label="Filter mapel">
+            <span class="to-prog-group-lbl">Mapel</span>
+            <button type="button" class="to-prog-chip" data-prog-mapel="semua" aria-pressed="true">Semua</button>
+            <button type="button" class="to-prog-chip to-prog-chip--bi" data-prog-mapel="BI" aria-pressed="false">Bahasa Indonesia</button>
+            <button type="button" class="to-prog-chip to-prog-chip--mtk" data-prog-mapel="MTK" aria-pressed="false">Matematika</button>
+          </div>
+        </div>
+        <div class="to-prog-dims" id="progDims" hidden></div>
+        <div class="to-prog-chart-wrap" id="progChart"></div>
+        <div class="to-prog-legend" id="progLegend"></div>
+        <div id="progTableWrap"></div>
+        <p class="to-prog-note">Sumber: nilai yang dipublikasikan wali kelas untuk Try Out I, II, dan III. IPA hanya ada di tahap II dan tidak digabung ke tren ini. Titik tanpa data digaris putus (tidak dihubungkan).</p>
+      </section>`;
+    }
+
+    function setupPerkembangan(list) {
+      const root = $('blokPerkembangan');
+      if (!root) return;
+      let mode = 'nilai';
+      let mapel = 'semua';
+      let dimOn = {};
+
+      function syncChips() {
+        root.querySelectorAll('[data-prog-mode]').forEach((b) => {
+          b.setAttribute('aria-pressed', b.getAttribute('data-prog-mode') === mode ? 'true' : 'false');
+        });
+        root.querySelectorAll('[data-prog-mapel]').forEach((b) => {
+          b.setAttribute('aria-pressed', b.getAttribute('data-prog-mapel') === mapel ? 'true' : 'false');
+        });
+      }
+
+      function renderDimsUi() {
+        const box = $('progDims');
+        if (!box) return;
+        if (mode !== 'dimensi') {
+          box.hidden = true;
+          box.innerHTML = '';
+          return;
+        }
+        const keys = mapel === 'semua' ? ['BI', 'MTK'] : [mapel];
+        // For dimensi mode force single mapel if semua
+        const mk = mapel === 'semua' ? 'BI' : mapel;
+        if (mapel === 'semua') {
+          mapel = 'BI';
+          syncChips();
+        }
+        const dims = kumpulkanDimensiProgres(list, mapel);
+        if (!dims.length) {
+          box.hidden = false;
+          box.innerHTML = '<span style="font-size:12px;color:var(--muted)">Sebaran dimensi belum tersedia pada tahap yang dibuka. Minta wali kelas publish ulang dari kuis LMS agar dimensi terisi.</span>';
+          return;
+        }
+        dims.forEach((d) => {
+          if (dimOn[d.nama] === undefined) dimOn[d.nama] = true;
+        });
+        box.hidden = false;
+        box.innerHTML = dims.map((d) => {
+          const on = dimOn[d.nama] !== false;
+          return `<label class="to-prog-dim${on ? '' : ' is-off'}"><input type="checkbox" data-dim="${escapeHtml(d.nama)}" ${on ? 'checked' : ''}/> ${escapeHtml(d.nama)}</label>`;
+        }).join('');
+        box.querySelectorAll('input[data-dim]').forEach((inp) => {
+          inp.onchange = () => {
+            dimOn[inp.getAttribute('data-dim')] = inp.checked;
+            inp.closest('.to-prog-dim')?.classList.toggle('is-off', !inp.checked);
+            draw();
+          };
+        });
+      }
+
+      function buildSeries() {
+        const stages = TAHAP_PROGRES;
+        const series = [];
+        if (mode === 'nilai') {
+          const mapels = mapel === 'semua' ? ['BI', 'MTK'] : [mapel];
+          for (const m of mapels) {
+            const points = stages.map((st) => {
+              const t = (list || []).find((x) => x.tahap === st && x.published);
+              const y = t && t.nilai && nilaiAda(t.nilai[m]) ? Number(t.nilai[m]) : null;
+              return { tahap: st, y };
+            });
+            series.push({
+              id: m,
+              label: LABEL[m] || m,
+              color: WARNA_PROGRES[m] || '#64748b',
+              points,
+              hidden: false,
+            });
+          }
+        } else {
+          const dims = kumpulkanDimensiProgres(list, mapel);
+          dims.forEach((d, i) => {
+            if (dimOn[d.nama] === false) return;
+            const points = stages.map((st) => {
+              const t = (list || []).find((x) => x.tahap === st && x.published);
+              const y = t ? nilaiDimensiTahap(t, mapel, d.nama) : null;
+              return { tahap: st, y };
+            });
+            series.push({
+              id: 'd' + i,
+              label: d.nama,
+              color: WARNA_PROGRES['dim' + (i % 6)] || '#64748b',
+              points,
+              hidden: false,
+            });
+          });
+        }
+        return series;
+      }
+
+      function draw() {
+        const series = buildSeries();
+        const chart = $('progChart');
+        const leg = $('progLegend');
+        const tw = $('progTableWrap');
+        if (!series.length) {
+          if (chart) chart.innerHTML = '<p class="to-prog-empty">Tidak ada data untuk filter ini.</p>';
+          if (leg) leg.innerHTML = '';
+          if (tw) tw.innerHTML = '';
+          return;
+        }
+        gambarSvgProgres(chart, series, { stages: TAHAP_PROGRES, tipId: 'progTipLive' });
+        if (leg) {
+          leg.innerHTML = series.map((s) =>
+            `<span class="to-prog-leg" style="color:${s.color}"><span class="to-prog-swatch"></span>${escapeHtml(s.label)}</span>`
+          ).join('');
+        }
+        // ringkas tabel
+        if (tw) {
+          const head = TAHAP_PROGRES.map((st) => `<th>TO ${st}</th>`).join('');
+          const rows = series.map((s) => {
+            const cells = TAHAP_PROGRES.map((st) => {
+              const p = s.points.find((x) => x.tahap === st);
+              if (!p || p.y == null) return '<td class="na">—</td>';
+              const v = Number(p.y);
+              return `<td>${v % 1 ? v.toFixed(1) : v}</td>`;
+            }).join('');
+            return `<tr><td>${escapeHtml(s.label)}</td>${cells}</tr>`;
+          }).join('');
+          tw.innerHTML = `<table class="to-prog-table"><thead><tr><th>Seri</th>${head}</tr></thead><tbody>${rows}</tbody></table>`;
+        }
+      }
+
+      root.querySelectorAll('[data-prog-mode]').forEach((b) => {
+        b.onclick = () => {
+          mode = b.getAttribute('data-prog-mode');
+          dimOn = {};
+          syncChips();
+          renderDimsUi();
+          draw();
+        };
+      });
+      root.querySelectorAll('[data-prog-mapel]').forEach((b) => {
+        b.onclick = () => {
+          mapel = b.getAttribute('data-prog-mapel');
+          dimOn = {};
+          syncChips();
+          renderDimsUi();
+          draw();
+        };
+      });
+      syncChips();
+      renderDimsUi();
+      draw();
+    }
+
+
 
     const ROMAWI = { I: 'I', II: 'II', III: 'III', IV: 'IV', V: 'V' };
     const ACCENT = { BI: 'bi', MTK: 'mtk', IPA: 'ipa' };
@@ -827,6 +1170,7 @@
 
       if (pilih === -1) {
         $('mainContent').innerHTML = head + `
+          ${htmlBlokPerkembangan(list)}
           <div class="to-sec-head"><h3 class="to-sec-label">Jalur Try Out</h3></div>
           ${jalurTahap(list, -1)}
           <div class="to-kosong">
@@ -834,6 +1178,7 @@
             <h2>Belum ada hasil yang dibuka</h2>
             <p>Hasil ananda akan muncul di sini setelah wali kelas membuka nilai Try Out. Setiap tahap dibuka satu per satu, jadi Anda bisa kembali lagi nanti.</p>
           </div>`;
+        setupPerkembangan(list);
         return;
       }
 
@@ -949,10 +1294,12 @@
       const gambar = () => {
         filterSalahAn = false;
         $('mainContent').innerHTML = head + `
+          ${htmlBlokPerkembangan(list)}
           <div class="to-sec-head"><h3 class="to-sec-label">Jalur Try Out</h3><p class="to-sec-hint">Pilih tahap untuk melihat rincian</p></div>
           ${jalurTahap(list, pilih)}
           ${panelTahap(anak, data, list, pilih)}
           <p class="to-footer">Snapshot dari wali kelas. Bukan rapor semester. Sebaran capaian tampil bila kuis dikerjakan lewat LMS.</p>`;
+        setupPerkembangan(list);
         void muatDanTampilAnalisis();
       };
       gambar();

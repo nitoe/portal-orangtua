@@ -1,5 +1,13 @@
 # Changelog — Portal Orang Tua
 
+## 2026-12-24e — Grafik perkembangan Try Out I–III
+
+- Blok **Perkembangan Try Out** di halaman laporan TKA: line chart interaktif BI & Matematika (tahap I–III).
+- Filter real-time: **Nilai mapel** | **Per dimensi**; chip Semua / BI / MTK; centang dimensi.
+- IPA tidak digabung ke tren (hanya tahap II).
+- Sumber: snapshot `lms_tka_hasil_ortu` yang sudah dibuka wali kelas + sebaran materi bila ada.
+- File: `tryout-tka.html`.
+
 ## 2026-12-24d — Analisis TKA: lipat/buka hanya kelompok materi/dimensi
 
 - Koreksi: rincian **per soal selalu tampil** (stimulus, teks, jawaban, kunci, pembahasan).
